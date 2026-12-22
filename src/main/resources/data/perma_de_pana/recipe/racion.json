@@ -1,9 +1,0 @@
-{
-	"type": "minecraft:crafting_shapeless",
-	"ingredients": [
-		"minecraft:bread",
-		"minecraft:baked_potato",
-		["minecraft:cooked_beef", "minecraft:cooked_porkchop", "minecraft:cooked_mutton", "minecraft:cooked_chicken", "minecraft:cooked_rabbit"]
-	],
-	"result": { "id": "perma_de_pana:racion" }
-}

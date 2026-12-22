@@ -1,9 +1,0 @@
-{
-	"parent": "minecraft:recipes/root",
-	"criteria": {
-		"has_the_recipe": { "conditions": { "recipes": "perma_de_pana:racion" }, "trigger": "minecraft:recipe_unlocked" },
-		"has_potato": { "conditions": { "items": [{ "items": "minecraft:baked_potato" }] }, "trigger": "minecraft:inventory_changed" }
-	},
-	"requirements": [["has_the_recipe", "has_potato"]],
-	"rewards": { "recipes": ["perma_de_pana:racion"] }
-}
