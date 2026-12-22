@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "cl.permadepana.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"FoodDataMixin",
+		"LivingEntityMixin",
+		"MobCategoryMixin",
+		"PlayerMixin",
+		"ServerChunkCacheMixin",
+		"ShapelessRecipeMixin"
+	],
+	"injectors": { "defaultRequire": 1 }
+}
