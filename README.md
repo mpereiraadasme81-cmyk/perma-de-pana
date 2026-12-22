@@ -10,3 +10,4 @@ Mod de Fabric para el servidor Hardcore Perma De Pana. Va en el servidor y en el
 
 - **Muertes:** todos ven el título "De Pana Death", con el nombre del jugador y la causa de muerte en el subtítulo.
 - **Tótems:** cuando un jugador usa un tótem, el chat anuncia quién fue, las coordenadas y la dimensión.
+- **Tormenta:** cada muerte suma 1 hora de tormenta eléctrica. Dormir pasa la noche, pero no quita la tormenta. El tiempo corre mientras el servidor está activo y se conserva al reiniciar.

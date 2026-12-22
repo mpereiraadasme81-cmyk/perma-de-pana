@@ -5,6 +5,6 @@
 	"name": "Pruebas de Perma De Pana",
 	"environment": "*",
 	"entrypoints": {
-		"fabric-client-gametest": ["cl.permadepana.test.PruebaCliente"]
+		"fabric-client-gametest": ["cl.permadepana.test.PruebaCliente", "cl.permadepana.test.PruebaTormenta"]
 	}
 }
