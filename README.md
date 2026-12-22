@@ -1,0 +1,12 @@
+# Perma De Pana
+
+Mod de Fabric para el servidor Hardcore Perma De Pana. Va en el servidor y en el cliente de cada jugador, junto con Fabric API.
+
+- Minecraft 26.4.1, Fabric Loader 0.20.1 o superior, Java 25
+- Compilar: `./gradlew build` (el mod queda en `build/libs/`)
+- Prueba con un cliente real y capturas: `./gradlew runClientGameTest`
+
+## Cambios base
+
+- **Muertes:** todos ven el título "De Pana Death", con el nombre del jugador y la causa de muerte en el subtítulo.
+- **Tótems:** cuando un jugador usa un tótem, el chat anuncia quién fue, las coordenadas y la dimensión.

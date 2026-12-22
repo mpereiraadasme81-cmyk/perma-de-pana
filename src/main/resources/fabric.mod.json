@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "perma_de_pana",
+	"version": "${version}",
+	"name": "Perma De Pana",
+	"description": "Cambios base del servidor Hardcore Perma De Pana.",
+	"authors": ["Martín"],
+	"environment": "*",
+	"entrypoints": {
+		"main": ["cl.permadepana.PermaDePana"]
+	},
+	"mixins": [
+		"perma_de_pana.mixins.json",
+		{ "config": "perma_de_pana.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

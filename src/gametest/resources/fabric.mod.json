@@ -1,0 +1,10 @@
+{
+	"schemaVersion": 1,
+	"id": "perma_de_pana_test",
+	"version": "1.0.0",
+	"name": "Pruebas de Perma De Pana",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": ["cl.permadepana.test.PruebaCliente"]
+	}
+}
