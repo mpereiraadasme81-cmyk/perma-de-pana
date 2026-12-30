@@ -10,17 +10,31 @@ import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.BlastFurnaceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FurnaceBlock;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.LoomBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SmokerBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.StonecutterBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.storage.loot.LootTable;
 
@@ -60,6 +74,34 @@ final class EdificiosEnanos {
 		}
 	}
 
+	/** Mezcla bloques parecidos para que muros y techos no se vean planos. */
+	private static Block gastado(Obra obra, Block bloque, int x, int y, int z) {
+		if (obra.dado(x, y, z, 6) != 0) {
+			return bloque;
+		}
+		if (bloque == Blocks.MUD_BRICKS) {
+			return Blocks.PACKED_MUD;
+		} else if (bloque == Blocks.DEEPSLATE_BRICKS) {
+			return Blocks.CRACKED_DEEPSLATE_BRICKS;
+		} else if (bloque == Blocks.TUFF_BRICKS) {
+			return Blocks.POLISHED_TUFF;
+		} else if (bloque == Blocks.DEEPSLATE_TILE_STAIRS) {
+			return Blocks.DEEPSLATE_BRICK_STAIRS;
+		} else if (bloque == Blocks.CUT_COPPER_STAIRS.waxed().unaffected()) {
+			return Blocks.CUT_COPPER_STAIRS.waxed().exposed();
+		}
+		return bloque;
+	}
+
+	/** Trampilla abierta, pegada a la pared que queda a su espalda. */
+	private static BlockState postigo(Block trampilla, Direction hacia) {
+		return trampilla.defaultBlockState().setValue(TrapDoorBlock.OPEN, true).setValue(TrapDoorBlock.FACING, hacia);
+	}
+
+	private static BlockState invertida(Block bloque, Direction sube) {
+		return escalera(bloque, sube).setValue(StairBlock.HALF, Half.TOP);
+	}
+
 	private static void estructura(Obra obra, Estilo e) {
 		int m = e.mitad();
 		int f = e.fondo() - 1;
@@ -71,7 +113,7 @@ final class EdificiosEnanos {
 				if (!lado && !frente) {
 					continue;
 				}
-				boolean ventana = lado ? z % 4 == 2 && z < f : !(lado) && Math.abs(x) > e.puerta() + 1 && Math.abs(x) % 3 == 2 && Math.abs(x) < m - 1;
+				boolean ventana = lado ? z % 4 == 2 && z < f : Math.abs(x) > e.puerta() + 1 && Math.abs(x) % 3 == 2 && Math.abs(x) < m - 1;
 				boolean poste = lado && (frente || z % 4 == 0);
 				for (int y = 1; y <= e.alto(); y++) {
 					if (z == 0 && Math.abs(x) <= e.puerta() && y <= 2 + e.puerta() * 2) {
@@ -81,37 +123,90 @@ final class EdificiosEnanos {
 						obra.poner(x, y, z, e.esquina());
 					} else if (y == e.alto()) {
 						obra.poner(x, y, z, viga(Blocks.STRIPPED_DARK_OAK_LOG, lado ? Direction.Axis.Z : Direction.Axis.X));
-					} else if (ventana && y >= 2 && y < e.alto()) {
-						obra.poner(x, y, z, y > 3 ? e.muro() : Blocks.STAINED_GLASS_PANE.pick(DyeColor.ORANGE));
+					} else if (ventana && (y == 2 || y == 3)) {
+						obra.poner(x, y, z, Blocks.STAINED_GLASS_PANE.pick(DyeColor.ORANGE));
 					} else {
-						obra.poner(x, y, z, y == 1 ? e.base() : e.muro());
+						obra.poner(x, y, z, gastado(obra, y == 1 ? e.base() : e.muro(), x, y, z));
 					}
+				}
+				Direction afuera = lado ? (x < 0 ? Direction.WEST : Direction.EAST) : z == 0 ? Direction.NORTH : Direction.SOUTH;
+				if (ventana) {
+					for (int y = 2; y <= 3; y++) {
+						for (int junto : new int[] {-1, 1}) {
+							BlockState postigo = postigo(Blocks.DARK_OAK_TRAPDOOR, afuera);
+							if (lado) {
+								obra.poner(x + afuera.getStepX(), y, z + junto, postigo);
+							} else {
+								obra.poner(x + junto, y, z + afuera.getStepZ(), postigo);
+							}
+						}
+					}
+				}
+				if (lado && poste) {
+					// Ménsula que sostiene el alero.
+					obra.poner(x + afuera.getStepX(), e.alto() - 1, z, invertida(Blocks.DARK_OAK_STAIRS, afuera.getOpposite()));
 				}
 			}
 		}
-		// Techo a dos aguas con alero.
+		// Techo a dos aguas con alero; los bordes van en madera de otro tono.
+		Block borde = e.techo() == Blocks.DARK_OAK_STAIRS && e.muro() != Blocks.SPRUCE_PLANKS ? Blocks.SPRUCE_STAIRS : Blocks.DARK_OAK_STAIRS;
 		for (int i = 0; i <= m + 1; i++) {
 			int x = m + 1 - i;
 			int y = e.alto() + i;
 			for (int z = -1; z <= f + 1; z++) {
+				boolean orilla = z == -1 || z == f + 1;
 				if (x == 0) {
-					obra.poner(0, y, z, e.cumbre());
+					obra.poner(0, y, z, orilla ? Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z) : e.cumbre().defaultBlockState());
 				} else {
-					obra.poner(-x, y, z, escalera(e.techo(), Direction.EAST));
-					obra.poner(x, y, z, escalera(e.techo(), Direction.WEST));
+					obra.poner(-x, y, z, escalera(orilla ? borde : gastado(obra, e.techo(), -x, y, z), Direction.EAST));
+					obra.poner(x, y, z, escalera(orilla ? borde : gastado(obra, e.techo(), x, y, z), Direction.WEST));
+					if (orilla && i > 0) {
+						obra.poner(-x, y - 1, z, invertida(borde, Direction.WEST));
+						obra.poner(x, y - 1, z, invertida(borde, Direction.EAST));
+					}
 				}
 			}
 			if (i > 0) {
 				for (int g = -x + 1; g <= x - 1; g++) {
-					boolean centro = g == 0 && i == 2;
-					obra.poner(g, y, 0, centro ? Blocks.STAINED_GLASS_PANE.pick(DyeColor.ORANGE) : e.muro());
-					obra.poner(g, y, f, e.muro());
+					for (int z : new int[] {0, f}) {
+						if (g == 0 && i == 2) {
+							obra.poner(g, y, z, Blocks.STAINED_GLASS_PANE.pick(DyeColor.ORANGE));
+							for (int junto : new int[] {-1, 1}) {
+								obra.poner(junto, y, z == 0 ? -1 : f + 1, postigo(Blocks.DARK_OAK_TRAPDOOR, z == 0 ? Direction.NORTH : Direction.SOUTH));
+							}
+						} else if (Math.abs(g) % 4 == 2) {
+							obra.poner(g, y, z, Blocks.STRIPPED_DARK_OAK_LOG);
+						} else {
+							obra.poner(g, y, z, gastado(obra, e.muro(), g, y, z));
+						}
+					}
 				}
 			}
 		}
-		for (int lado : new int[] {-1, 1}) {
-			obra.poner(lado * (e.puerta() + 1), 3, -1, Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.NORTH));
+		// Puntas cruzadas en la cumbrera, a la manera nórdica.
+		int cumbre = e.alto() + m + 2;
+		for (int z : new int[] {-1, f + 1}) {
+			obra.poner(-1, cumbre, z, escalera(borde, Direction.WEST));
+			obra.poner(1, cumbre, z, escalera(borde, Direction.EAST));
 		}
+		if (e.puerta() > 0) {
+			for (int lado : new int[] {-1, 1}) {
+				obra.poner(lado * (e.puerta() + 1), 3, -1, Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.NORTH));
+			}
+		} else {
+			puerta(obra);
+		}
+	}
+
+	/** Puerta de madera con un techito y un farol. */
+	private static void puerta(Obra obra) {
+		BlockState puerta = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH);
+		obra.poner(0, 1, 0, puerta.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER));
+		obra.poner(0, 2, 0, puerta.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+		for (int x = -1; x <= 1; x++) {
+			obra.poner(x, 4, -1, escalera(Blocks.SPRUCE_STAIRS, Direction.SOUTH));
+		}
+		obra.poner(0, 3, -1, farolColgante());
 	}
 
 	/** Viga interior con un farol colgando al centro. */
@@ -145,25 +240,154 @@ final class EdificiosEnanos {
 		};
 		Block techo = numero % 2 == 0 ? Blocks.DEEPSLATE_TILE_STAIRS : Blocks.DARK_OAK_STAIRS;
 		Block cumbre = numero % 2 == 0 ? Blocks.DEEPSLATE_TILES : Blocks.DARK_OAK_PLANKS;
-		Estilo estilo = new Estilo(4, 9, 4, Blocks.SPRUCE_LOG, Blocks.DEEPSLATE_BRICKS, muro, techo, cumbre, 0);
+		// Algunas casas tienen el interior en espejo.
+		int s = numero % 4 < 2 ? 1 : -1;
 		DyeColor color = COLORES[numero % COLORES.length];
-		estructura(obra, estilo);
-		chimenea(obra, 2, 7, 9);
-		vigaConFarol(obra, estilo, 4);
-		BlockState cama = Blocks.BED.pick(color).defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
-		obra.poner(-3, 1, 7, cama.setValue(BedBlock.PART, BedPart.HEAD));
-		obra.poner(-3, 1, 6, cama.setValue(BedBlock.PART, BedPart.FOOT));
-		barril(obra, -2, 1, 7, Direction.UP);
-		obra.caja(-1, 1, 3, 1, 1, 5, Blocks.CARPET.pick(color));
-		obra.poner(3, 1, 1, Blocks.CRAFTING_TABLE);
-		obra.poner(3, 1, 2, Blocks.FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.FurnaceBlock.FACING, Direction.WEST));
-		mesa(obra, -3, 2);
-		obra.poner(-3, 1, 3, escalera(Blocks.SPRUCE_STAIRS, Direction.SOUTH));
-		if (numero % 3 == 0) {
-			cofre(obra, 3, 1, 4, Direction.WEST);
-		} else {
-			obra.poner(3, 1, 4, numero % 3 == 1 ? Blocks.BOOKSHELF : Blocks.POTTED_RED_MUSHROOM);
+		estructura(obra, new Estilo(4, 9, 4, Blocks.SPRUCE_LOG, Blocks.DEEPSLATE_BRICKS, muro, techo, cumbre, 0));
+		frente(obra, numero, s);
+		altillo(obra, numero, s, color);
+		hogar(obra, s, color);
+		switch (numero % 3) {
+			case 0 -> cocina(obra, s);
+			case 1 -> tallerDeMinero(obra, s);
+			default -> estudio(obra, s, color);
 		}
+	}
+
+	private static Direction este(int s) {
+		return s > 0 ? Direction.EAST : Direction.WEST;
+	}
+
+	/** Jardineras de hongos bajo las ventanas y las cosas que cada familia deja junto a la puerta. */
+	private static void frente(Obra obra, int numero, int s) {
+		for (int x : new int[] {-2, 2}) {
+			obra.poner(x, 1, -1, Blocks.MYCELIUM);
+			obra.poner(x, 2, -1, x == 2 * s ? Blocks.RED_MUSHROOM : Blocks.BROWN_MUSHROOM);
+			obra.poner(x, 1, -2, postigo(Blocks.SPRUCE_TRAPDOOR, Direction.NORTH));
+		}
+		switch (numero % 3) {
+			case 0 -> {
+				barril(obra, 3 * s, 1, -1, Direction.UP);
+				obra.poner(-3 * s, 1, -1, Blocks.COMPOSTER);
+			}
+			case 1 -> {
+				obra.poner(3 * s, 1, -1, Blocks.COAL_BLOCK);
+				barril(obra, -3 * s, 1, -1, Direction.NORTH);
+			}
+			default -> {
+				obra.poner(3 * s, 1, -1, escalera(Blocks.SPRUCE_STAIRS, Direction.SOUTH));
+				obra.poner(-3 * s, 1, -1, Blocks.DECORATED_POT);
+			}
+		}
+		// Leña apilada atrás.
+		for (int x = 1; x <= 3; x++) {
+			obra.poner(-x * s, 1, 9, viga(Blocks.SPRUCE_LOG, Direction.Axis.Z));
+			if (x > 1) {
+				obra.poner(-x * s, 2, 9, viga(Blocks.SPRUCE_LOG, Direction.Axis.Z));
+			}
+		}
+	}
+
+	/** Segundo piso sobre la mitad de atrás, con las camas; se sube por una escalera de mano. */
+	private static void altillo(Obra obra, int numero, int s, DyeColor color) {
+		for (int x = -3; x <= 3; x++) {
+			for (int z = 4; z <= 7; z++) {
+				obra.poner(x, 4, z, z == 4 ? viga(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X) : Blocks.SPRUCE_PLANKS.defaultBlockState());
+			}
+			if (x * s > -2) {
+				obra.poner(x, 5, 4, Blocks.SPRUCE_FENCE);
+			}
+		}
+		obra.caja(-2 * s, 1, 4, -2 * s, 3, 4, Blocks.SPRUCE_LOG);
+		for (int y = 1; y <= 4; y++) {
+			obra.poner(-2 * s, y, 3, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH));
+		}
+		DyeColor otro = COLORES[(numero + 2) % COLORES.length];
+		cama(obra, -s, 5, 6, color);
+		cama(obra, 0, 5, 6, otro);
+		if (numero % 3 == 0) {
+			cofre(obra, -2 * s, 5, 7, Direction.NORTH);
+		} else {
+			barril(obra, -2 * s, 5, 7, Direction.UP);
+		}
+		obra.poner(-2 * s, 6, 7, vela(2));
+		obra.poner(-s, 5, 5, Blocks.CARPET.pick(otro));
+		obra.poner(0, 5, 5, Blocks.CARPET.pick(otro));
+		// Viga alta con el farol de la entrada.
+		for (int x = -2; x <= 2; x++) {
+			obra.poner(x, 6, 2, viga(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X));
+		}
+		obra.poner(0, 5, 2, Blocks.IRON_CHAIN);
+		obra.poner(0, 4, 2, farolColgante());
+		obra.poner(0, 3, 5, farolColgante());
+	}
+
+	private static void cama(Obra obra, int x, int y, int z, DyeColor color) {
+		BlockState cama = Blocks.BED.pick(color).defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
+		obra.poner(x, y, z, cama.setValue(BedBlock.PART, BedPart.FOOT));
+		obra.poner(x, y, z + 1, cama.setValue(BedBlock.PART, BedPart.HEAD));
+	}
+
+	private static BlockState vela(int cuantas) {
+		return Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, cuantas).setValue(CandleBlock.LIT, true);
+	}
+
+	/** Chimenea que echa humo por el techo, alfombra y mesa con sillas. */
+	private static void hogar(Obra obra, int s, DyeColor color) {
+		int x = 2 * s;
+		chimenea(obra, x, 7, 8);
+		obra.poner(x, 9, 7, Blocks.CAMPFIRE);
+		for (Direction lado : Direction.Plane.HORIZONTAL) {
+			obra.poner(x + lado.getStepX(), 9, 7 + lado.getStepZ(), postigo(Blocks.DARK_OAK_TRAPDOOR, lado));
+		}
+		// Repisa sobre el fuego.
+		for (int r = 1; r <= 3; r++) {
+			obra.poner(r * s, 3, 6, Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
+		}
+		obra.caja(-1, 1, 5, 1, 1, 6, Blocks.CARPET.pick(color));
+		for (int z = 2; z <= 3; z++) {
+			obra.poner(3 * s, 1, z, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP));
+			obra.poner(2 * s, 1, z, escalera(Blocks.SPRUCE_STAIRS, este(-s)));
+		}
+		obra.poner(3 * s, 2, 3, vela(3));
+	}
+
+	private static void cocina(Obra obra, int s) {
+		obra.poner(3 * s, 2, 2, Blocks.CAKE);
+		obra.poner(-3 * s, 1, 7, Blocks.SMOKER.defaultBlockState().setValue(SmokerBlock.FACING, Direction.NORTH));
+		obra.poner(-2 * s, 1, 7, Blocks.CRAFTING_TABLE);
+		obra.poner(-2 * s, 2, 7, Blocks.POTTED_BROWN_MUSHROOM);
+		barril(obra, -s, 1, 7, Direction.NORTH);
+		obra.poner(-3 * s, 1, 6, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
+		barril(obra, -3 * s, 1, 5, este(s));
+		obra.poner(-3 * s, 1, 1, Blocks.HAY_BLOCK);
+		obra.poner(-3 * s, 3, 5, Blocks.SPRUCE_SHELF.defaultBlockState().setValue(ShelfBlock.FACING, este(s)));
+	}
+
+	private static void tallerDeMinero(Obra obra, int s) {
+		obra.poner(3 * s, 2, 2, Blocks.POTTED_RED_MUSHROOM);
+		obra.poner(-3 * s, 1, 7, Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.NORTH));
+		obra.poner(-3 * s, 2, 7, Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.NORTH));
+		obra.poner(-2 * s, 1, 7, Blocks.STONECUTTER.defaultBlockState().setValue(StonecutterBlock.FACING, Direction.NORTH));
+		obra.poner(-s, 1, 7, Blocks.CRAFTING_TABLE);
+		barril(obra, -3 * s, 1, 6, este(s));
+		obra.poner(-3 * s, 1, 5, Blocks.RAW_COPPER_BLOCK);
+		obra.poner(-3 * s, 1, 1, Blocks.DEEPSLATE_IRON_ORE);
+		obra.poner(-3 * s, 2, 1, Blocks.LANTERN);
+		obra.poner(-3 * s, 3, 5, Blocks.SPRUCE_SHELF.defaultBlockState().setValue(ShelfBlock.FACING, este(s)));
+	}
+
+	private static void estudio(Obra obra, int s, DyeColor color) {
+		obra.poner(3 * s, 2, 2, Blocks.POTTED_BROWN_MUSHROOM);
+		for (int x = 1; x <= 3; x++) {
+			obra.caja(-x * s, 1, 7, -x * s, x == 2 ? 3 : 2, 7, Blocks.BOOKSHELF);
+		}
+		obra.poner(-3 * s, 1, 6, Blocks.BOOKSHELF);
+		obra.poner(-3 * s, 2, 6, vela(4));
+		obra.poner(-3 * s, 1, 5, Blocks.CARTOGRAPHY_TABLE);
+		obra.poner(-3 * s, 1, 1, Blocks.LOOM.defaultBlockState().setValue(LoomBlock.FACING, este(s)));
+		obra.poner(-3 * s, 2, 1, Blocks.WOOL.pick(color));
+		obra.poner(-s, 1, 6, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, Direction.NORTH));
 	}
 
 	static void granSalon(Obra obra) {
@@ -249,14 +473,14 @@ final class EdificiosEnanos {
 			obra.poner(x, 1, 8, Blocks.LAVA_CAULDRON);
 		}
 		for (int x : new int[] {-3, -2, 2, 3}) {
-			obra.poner(x, 2, 8, Blocks.BLAST_FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.BlastFurnaceBlock.FACING, Direction.NORTH));
+			obra.poner(x, 2, 8, Blocks.BLAST_FURNACE.defaultBlockState().setValue(BlastFurnaceBlock.FACING, Direction.NORTH));
 		}
 		obra.poner(-1, 1, 5, Blocks.ANVIL);
 		obra.poner(2, 1, 5, Blocks.ANVIL);
 		obra.poner(5, 1, 7, Blocks.SMITHING_TABLE);
 		obra.poner(5, 1, 6, Blocks.SMITHING_TABLE);
 		obra.poner(5, 1, 3, Blocks.GRINDSTONE);
-		obra.poner(-5, 1, 6, Blocks.WATER_CAULDRON.defaultBlockState().setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
+		obra.poner(-5, 1, 6, Blocks.WATER_CAULDRON.defaultBlockState().setValue(LayeredCauldronBlock.LEVEL, 3));
 		barril(obra, -5, 1, 7, Direction.UP);
 		barril(obra, -5, 2, 7, Direction.NORTH);
 		obra.poner(-5, 1, 3, Blocks.RAW_IRON_BLOCK);
@@ -277,7 +501,7 @@ final class EdificiosEnanos {
 				obra.poner(x, 1, 7, viga(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.X));
 			}
 		}
-		obra.poner(6, 1, 8, Blocks.SMOKER.defaultBlockState().setValue(net.minecraft.world.level.block.SmokerBlock.FACING, Direction.WEST));
+		obra.poner(6, 1, 8, Blocks.SMOKER.defaultBlockState().setValue(SmokerBlock.FACING, Direction.WEST));
 		obra.poner(3, 2, 7, Blocks.CAKE);
 		obra.poner(5, 2, 7, Blocks.LANTERN);
 		for (int[] lugar : new int[][] {{-5, 2}, {-5, 6}, {5, 3}}) {
@@ -337,8 +561,8 @@ final class EdificiosEnanos {
 		obra.poner(0, 10, 1, Blocks.POLISHED_TUFF);
 		obra.caja(-1, 8, 1, 1, 9, 1, barba);
 		obra.caja(0, 6, 1, 0, 7, 1, barba);
-		obra.poner(-1, 7, 1, escalera(Blocks.CUT_COPPER_STAIRS.waxed().unaffected(), Direction.EAST).setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP));
-		obra.poner(1, 7, 1, escalera(Blocks.CUT_COPPER_STAIRS.waxed().unaffected(), Direction.WEST).setValue(StairBlock.HALF, net.minecraft.world.level.block.state.properties.Half.TOP));
+		obra.poner(-1, 7, 1, escalera(Blocks.CUT_COPPER_STAIRS.waxed().unaffected(), Direction.EAST).setValue(StairBlock.HALF, Half.TOP));
+		obra.poner(1, 7, 1, escalera(Blocks.CUT_COPPER_STAIRS.waxed().unaffected(), Direction.WEST).setValue(StairBlock.HALF, Half.TOP));
 		obra.caja(-1, 11, -1, 1, 11, 0, Blocks.POLISHED_BLACKSTONE);
 		obra.poner(0, 12, 0, Blocks.GOLD_BLOCK);
 		// Martillo.

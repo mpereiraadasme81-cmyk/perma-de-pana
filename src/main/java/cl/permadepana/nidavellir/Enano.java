@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.LookAtTradingPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.TradeWithPlayerGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
@@ -42,6 +43,7 @@ public abstract class Enano extends AbstractVillager implements NeutralMob {
 
 	protected Enano(EntityType<? extends Enano> tipo, Level mundo) {
 		super(tipo, mundo);
+		this.getNavigation().setCanOpenDoors(true);
 	}
 
 	public static AttributeSupplier.Builder atributos() {
@@ -59,6 +61,7 @@ public abstract class Enano extends AbstractVillager implements NeutralMob {
 		this.goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
 		this.goalSelector.addGoal(1, new LookAtTradingPlayerGoal(this));
 		this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, true));
+		this.goalSelector.addGoal(3, new OpenDoorGoal(this, true));
 		this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.6));
 		this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
 		this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));

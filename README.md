@@ -28,7 +28,7 @@ Dimensión subterránea aparte: cavernas enormes sobre un mar de lava, con miner
 **Qué hay.**
 
 - Minerales comunes, geodas de amatista, piedra luminosa y manantiales de lava. Los ítems nuevos aún no existen.
-- Un pueblo enano, único y cerca del centro de la dimensión (coordenadas 0, 0). Tiene muralla con tres puertas y caminos que bajan a las cavernas, plaza con la estatua de un rey enano, gran salón, forja, taberna, almacén, nueve casas, huerto de hongos y una mina. Viven ahí 2 herreros y 12 mineros, y dentro no aparecen monstruos. Se encuentra con `/locate structure perma_de_pana:pueblo_enano`.
+- Un pueblo enano, único y cerca del centro de la dimensión (coordenadas 0, 0). Tiene muralla con tres puertas y caminos que bajan a las cavernas, plaza con la estatua de un rey enano, gran salón, forja, taberna, almacén, nueve casas de dos pisos (de cocineros, mineros y estudiosos), huerto de hongos y una mina. Viven ahí 2 herreros y 12 mineros, y dentro no aparecen monstruos. Se encuentra con `/locate structure perma_de_pana:pueblo_enano`.
 - Salones enanos en ruinas, cada uno con una forja, dos cofres y un enano herrero que no se aleja.
 - Enanos mineros repartidos por las cavernas y elfos oscuros en los lugares sin luz.
 - Las camas no sirven para dormir ni para fijar el punto de reaparición.

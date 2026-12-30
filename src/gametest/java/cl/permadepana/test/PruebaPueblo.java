@@ -22,9 +22,9 @@ import net.minecraft.world.phys.AABB;
 public class PruebaPueblo implements FabricClientGameTest {
 	/** x, y, z, giro e inclinación de cada captura, desde el centro del pueblo. */
 	private static final double[][] VISTAS = {
-		{0, 21, 30, 180, 35}, {24, 18, 24, 135, 30}, {-24, 18, 24, -135, 30}, {2, 6, 9, 160, 0}, {0, 3, -12, 180, 0}, {0, 4, -19, 180, 5}, {0, 5, -31, 0, 10},
-		{22, 3, 1, 180, 0}, {22, 3, -5, 180, 5}, {-21, 3, 1, 180, 0}, {-19, 4, -6, 160, 15}, {16, 3, 0, 0, 0}, {15, 3, 6, -20, 15}, {5, 3, 19, -90, 5},
-		{-12, 7, 12, 45, 25}, {20, 3, 12, 0, 0}, {0, 4, 33, 0, 0}, {0, 8, 60, 180, 10}, {60, 8, 0, 90, 10}, {-60, 8, 0, -90, 10}, {0, 5, 48, 180, -20}
+		{0, 21, 30, 180, 35}, {16, 3, -5, 0, 0}, {27, 3, -3, 0, 0}, {-16, 3, -5, 0, 0}, {21, 4, -2, 25, 5}, {-22, 4, -2, 0, 0}, {-30, 16, 18, 215, 30}, {5, 14, -4, 215, 25},
+		{14, 2.6, 5.2, -35, 12}, {18.3, 2, 8.6, 55, 15}, {25, 2.6, 5.2, -35, 12}, {29.3, 2, 8.6, 55, 15}, {-14, 2.6, 5.2, 35, 12}, {-18.3, 2, 8.6, -55, 15}, {16, 6, 7.5, 0, 20}, {-21, 5, 2, 180, 5},
+		{0, 4, 33, 0, 0}, {0, 8, 60, 180, 10}, {-12, 2, 24, 180, 0}, {23, 3, 14, 100, 0}, {-14, 5, -17, 180, 0}
 	};
 
 	private static void comprobar(boolean condicion, String mensaje) {
@@ -79,7 +79,7 @@ public class PruebaPueblo implements FabricClientGameTest {
 				int herreros = mundo.getEntitiesOfClass(EnanoHerrero.class, dentro).size();
 				int mineros = mundo.getEntitiesOfClass(EnanoMinero.class, dentro).size();
 				int cofres = 0;
-				for (BlockPos pos : BlockPos.betweenClosed(centro.offset(-37, 1, -37), centro.offset(37, 4, 37))) {
+				for (BlockPos pos : BlockPos.betweenClosed(centro.offset(-37, 1, -37), centro.offset(37, 8, 37))) {
 					cofres += mundo.getBlockEntity(pos) instanceof ChestBlockEntity cofre && cofre.getLootTable() != null ? 1 : 0;
 				}
 				System.out.println("CRIATURAS herreros " + herreros + " mineros " + mineros + " cofres " + cofres);
@@ -89,7 +89,7 @@ public class PruebaPueblo implements FabricClientGameTest {
 
 			servidor.runCommand("effect give @p minecraft:night_vision infinite 0 true");
 			for (int i = 0; i < VISTAS.length; i++) {
-				if (completa || i == 0 || i >= 16) {
+				if (completa || i == 0 || i == 17) {
 					capturar(contexto, partida, centro, i, prefijo);
 				}
 			}
@@ -97,9 +97,29 @@ public class PruebaPueblo implements FabricClientGameTest {
 				return;
 			}
 			servidor.runCommand("effect clear @p minecraft:night_vision");
-			for (int i : new int[] {0, 1, 3, 5}) {
+			for (int i : new int[] {0, 2, 4, 8}) {
 				capturar(contexto, partida, centro, i, "pueblo_real_");
 			}
+
+			// Un minero encerrado en una casa abre la puerta y sale.
+			BlockPos adentro = centro.offset(16, 1, 6);
+			BlockPos calle = centro.offset(16, 1, 1);
+			servidor.runCommand("execute in perma_de_pana:nidavellir run summon perma_de_pana:enano_minero " + adentro.getX() + " " + adentro.getY() + " " + adentro.getZ() + " {Tags:[\"puerta\"]}");
+			boolean salio = false;
+			for (int i = 0; i < 20 && !salio; i++) {
+				salio = servidor.computeOnServer(s -> {
+					ServerLevel mundo = s.getLevel(Nidavellir.DIMENSION);
+					EnanoMinero enano = mundo.getEntitiesOfClass(EnanoMinero.class, dentro).stream().filter(e -> e.entityTags().contains("puerta")).findFirst().orElseThrow();
+					if (enano.blockPosition().getZ() < centro.getZ() + 4) {
+						enano.discard();
+						return true;
+					}
+					enano.getNavigation().moveTo(calle.getX() + 0.5, calle.getY(), calle.getZ() + 0.5, 0.8);
+					return false;
+				});
+				contexto.waitTicks(20);
+			}
+			comprobar(salio, "Los enanos no abren las puertas");
 
 			// Con un jugador cerca aparecen elfos en las cavernas, pero no dentro del pueblo, y los enanos siguen vivos.
 			servidor.runCommand("gamemode creative @p");
