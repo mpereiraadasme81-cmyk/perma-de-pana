@@ -1,0 +1,9 @@
+{
+	"required": true,
+	"package": "cl.permadepana.test.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["BossHealthOverlayAccessor"],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
