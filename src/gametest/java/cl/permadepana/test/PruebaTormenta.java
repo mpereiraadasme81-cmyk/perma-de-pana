@@ -71,13 +71,13 @@ public class PruebaTormenta implements FabricClientGameTest {
 			contexto.waitTicks(110);
 			comprobar(truena(servidor), "La muerte debe traer una tormenta");
 			comprobarRestante(servidor, HORA);
-			comprobarTexto(contexto, "Tormenta: 0:59:\\d\\d");
+			comprobarTexto(contexto, "Hræsvelgr: 0:59:\\d\\d");
 			contexto.takeScreenshot("tormenta");
 
 			servidor.runCommand("kill @p");
 			contexto.waitTicks(10);
 			comprobarRestante(servidor, 2 * HORA);
-			comprobarTexto(contexto, "Tormenta: 1:59:\\d\\d");
+			comprobarTexto(contexto, "Hræsvelgr: 1:59:\\d\\d");
 			contexto.takeScreenshot("tormenta_dos_muertes");
 
 			Revivir.alJugador(servidor);
@@ -86,7 +86,7 @@ public class PruebaTormenta implements FabricClientGameTest {
 			contexto.waitTicks(40);
 			comprobarTexto(contexto, "Aviso del juego");
 			contexto.waitTicks(50);
-			comprobarTexto(contexto, "Tormenta: 1:59:\\d\\d");
+			comprobarTexto(contexto, "Hræsvelgr: 1:59:\\d\\d");
 
 			servidor.runCommand("weather clear");
 			contexto.waitTicks(110);
@@ -114,7 +114,7 @@ public class PruebaTormenta implements FabricClientGameTest {
 			TestServerContext servidor = partida.getServer();
 			comprobarRestante(servidor, 2 * HORA);
 			contexto.waitTicks(20);
-			comprobarTexto(contexto, "Tormenta: 1:59:\\d\\d");
+			comprobarTexto(contexto, "Hræsvelgr: 1:59:\\d\\d");
 			servidor.runOnServer(s -> Tormenta.de(s).fijarRestante(20));
 			contexto.waitTicks(150);
 			comprobar(restante(servidor) == 0 && !truena(servidor), "La tormenta debe terminar al acabarse el tiempo");
