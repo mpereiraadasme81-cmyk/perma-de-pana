@@ -17,7 +17,7 @@ Mod de Fabric para el servidor Hardcore Perma De Pana. Va en el servidor y en el
 
 Quien muere no queda como espectador: aparece en Valhalla, una dimensión propia, en modo aventura y con equipo de hierro. Sus cosas quedan donde murió.
 
-- **Salón:** sin daño, con un banquete que se repone cada minuto.
+- **Salón:** sin daño, una gran nave de oro y cuarzo con trono, tesoros y un banquete que se repone cada minuto.
 - **Arena:** los muertos pelean entre ellos. Quien cae reaparece en el salón, sin anuncio de muerte ni tormenta.
 - **Volver a la vida:** la campana frente al trono reta al guerrero de Odín, a solas y en una arena aparte. Quien lo vence vuelve al mundo en supervivencia. Quien pierde, o se desconecta a mitad del duelo, espera 30 minutos para reintentar.
 - El equipo de Valhalla no sale de ahí, y la tormenta no llega.

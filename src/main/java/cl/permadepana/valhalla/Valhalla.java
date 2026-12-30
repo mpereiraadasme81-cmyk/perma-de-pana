@@ -55,9 +55,9 @@ public final class Valhalla {
 				return;
 			}
 			Muertos muertos = Muertos.de(server);
-			if (!muertos.construido()) {
-				Construccion.construir(nivel(server));
-				muertos.marcarConstruido();
+			if (muertos.obra() < Construccion.VERSION) {
+				Construccion.construir(nivel(server), muertos.obra() > 0);
+				muertos.fijarObra(Construccion.VERSION);
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Valhalla::tick);
@@ -173,6 +173,9 @@ public final class Valhalla {
 			}
 		}
 
+		if (valhalla.getGameTime() % 100 == 0 && !valhalla.players().isEmpty()) {
+			Construccion.quitarCartelesViejos(valhalla);
+		}
 		if (valhalla.getGameTime() % TICKS_ENTRE_BANQUETES == 0 && !valhalla.players().isEmpty()) {
 			Construccion.servirBanquete(valhalla);
 		}

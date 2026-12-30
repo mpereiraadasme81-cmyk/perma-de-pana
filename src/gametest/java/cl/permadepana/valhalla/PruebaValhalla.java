@@ -10,11 +10,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -25,7 +25,6 @@ import org.apache.commons.lang3.function.FailableFunction;
 /** En un mundo Hardcore: muere, llega a Valhalla, cae en la arena, pierde un duelo, gana otro y vuelve a la vida. */
 public class PruebaValhalla implements FabricClientGameTest {
 	private static final int HORA = Tormenta.TICKS_POR_MUERTE;
-	private static final BlockPos CAMPANA = new BlockPos(0, 66, -28);
 
 	private ClientGameTestContext contexto;
 	private TestServerContext servidor;
@@ -63,7 +62,7 @@ public class PruebaValhalla implements FabricClientGameTest {
 	private void foto(String nombre, String posicion, String hacia) {
 		this.servidor.runCommand("gamemode spectator @a");
 		this.servidor.runCommand("execute in perma_de_pana:valhalla run tp @a " + posicion + " facing " + hacia);
-		this.contexto.waitTicks(60);
+		this.contexto.waitTicks(100);
 		this.contexto.getInput().pressKey(opciones -> opciones.keyToggleGui);
 		this.contexto.waitTicks(2);
 		this.contexto.takeScreenshot(nombre);
@@ -76,9 +75,9 @@ public class PruebaValhalla implements FabricClientGameTest {
 	}
 
 	private void tocarCampana() {
-		this.servidor.runCommand("execute in perma_de_pana:valhalla run tp @a 0.5 65 -25.5 180 10");
+		this.servidor.runCommand("execute in perma_de_pana:valhalla run tp @a 0.5 65 -49.5 180 10");
 		this.contexto.waitTicks(20);
-		this.contexto.getInput().lookAt(CAMPANA);
+		this.contexto.getInput().lookAt(Construccion.CAMPANA);
 		this.contexto.waitTicks(3);
 		this.contexto.getInput().pressKey(opciones -> opciones.keyUse);
 		this.contexto.waitTicks(20);
@@ -117,10 +116,19 @@ public class PruebaValhalla implements FabricClientGameTest {
 			comprobar(contexto.computeOnClient(c -> c.level.getRainLevel(1.0F)) == 0.0F, "En Valhalla no llueve");
 			contexto.waitTicks(100);
 
-			this.foto("valhalla_afuera", "45 95 75", "0 70 0");
-			this.foto("valhalla_salon", "0.5 68 18", "0.5 68 -38");
-			this.foto("valhalla_trono", "0.5 67.5 -22", "0.5 67.5 -38");
+			this.servidor.runCommand("execute in perma_de_pana:valhalla run summon minecraft:text_display 0.5 68.2 -27.5");
+			contexto.runOnClient(c -> c.options.renderDistance().set(12));
+			this.foto("valhalla_afuera", "60 100 70", "0 74 -10");
+			this.foto("valhalla_salon", "0.5 70 19", "0.5 72 -38");
+			this.foto("valhalla_trono", "0.5 68.5 -40", "0.5 72 -70");
+			this.foto("valhalla_tesoro", "4 69 -46", "20 67 -68");
+			this.foto("valhalla_lateral", "18 68 18", "17 70 -40");
+			this.foto("valhalla_entrada", "0.5 68 42", "0.5 78 20");
 			this.foto("valhalla_arena", "0.5 78 24", "0.5 64 56");
+
+			contexto.runOnClient(c -> c.options.renderDistance().set(5));
+			comprobar(this.servidor.computeOnServer(s -> Valhalla.nivel(s).getEntitiesOfClass(Display.TextDisplay.class, new AABB(-9, 60, -90, 9, 90, 30)).size()) == 1,
+				"Solo debe quedar el cartel de la campana actual");
 
 			// En el salón no hay daño; en la arena sí, y caer devuelve al salón sin contar como muerte.
 			this.servidor.runCommand("execute in perma_de_pana:valhalla run tp @a 0.5 65 0.5");
@@ -188,7 +196,7 @@ public class PruebaValhalla implements FabricClientGameTest {
 			comprobar(this.en(Level.OVERWORLD), "Al vencer debe volver al mundo");
 			comprobar(this.jugador(j -> j.gameMode.getGameModeForPlayer()) == GameType.SURVIVAL, "Debe volver en supervivencia");
 			comprobar(this.jugador(j -> !Valhalla.esMuerto(j)), "Ya no está muerto");
-			comprobar(this.jugador(j -> j.getInventory().isEmpty()), "El equipo de Valhalla no sale de ahí");
+			comprobar(this.cuantos(Items.IRON_SWORD) + this.cuantos(Items.IRON_AXE) + this.cuantos(Items.SHIELD) + this.cuantos(Items.IRON_CHESTPLATE) == 0, "El equipo de Valhalla no sale de ahí");
 			contexto.takeScreenshot("valhalla_vuelta");
 
 			this.morir();

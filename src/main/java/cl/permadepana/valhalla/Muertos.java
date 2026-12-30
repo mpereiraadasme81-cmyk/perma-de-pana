@@ -19,18 +19,21 @@ public class Muertos extends SavedData {
 
 	private static final Codec<Muertos> CODEC = RecordCodecBuilder.create(i -> i.group(
 		Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).fieldOf("muertos").forGetter(m -> m.retoDesde),
-		Codec.BOOL.fieldOf("construido").forGetter(m -> m.construido)
-	).apply(i, Muertos::new));
+		// La primera construcción solo guardaba si estaba hecha.
+		Codec.BOOL.optionalFieldOf("construido", false).forGetter(m -> m.obra > 0),
+		Codec.INT.optionalFieldOf("obra", 0).forGetter(m -> m.obra)
+	).apply(i, (muertos, construido, obra) -> new Muertos(muertos, construido ? Math.max(1, obra) : 0)));
 	private static final SavedDataType<Muertos> TYPE = new SavedDataType<>(
-		PermaDePana.id("valhalla"), () -> new Muertos(Map.of(), false), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE
+		PermaDePana.id("valhalla"), () -> new Muertos(Map.of(), 0), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE
 	);
 
 	private final Map<UUID, Long> retoDesde;
-	private boolean construido;
+	/** Versión de la construcción que tiene el mundo; 0 si no hay ninguna. */
+	private int obra;
 
-	private Muertos(Map<UUID, Long> retoDesde, boolean construido) {
+	private Muertos(Map<UUID, Long> retoDesde, int obra) {
 		this.retoDesde = new HashMap<>(retoDesde);
-		this.construido = construido;
+		this.obra = obra;
 	}
 
 	public static Muertos de(MinecraftServer server) {
@@ -61,12 +64,12 @@ public class Muertos extends SavedData {
 		return Math.max(0L, this.retoDesde.getOrDefault(jugador, 0L) - ahora);
 	}
 
-	boolean construido() {
-		return this.construido;
+	int obra() {
+		return this.obra;
 	}
 
-	void marcarConstruido() {
-		this.construido = true;
+	void fijarObra(int version) {
+		this.obra = version;
 		this.setDirty();
 	}
 }
