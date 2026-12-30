@@ -18,22 +18,16 @@ public class Muertos extends SavedData {
 	public static final int ESPERA = 30 * 60 * 20;
 
 	private static final Codec<Muertos> CODEC = RecordCodecBuilder.create(i -> i.group(
-		Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).fieldOf("muertos").forGetter(m -> m.retoDesde),
-		// La primera construcción solo guardaba si estaba hecha.
-		Codec.BOOL.optionalFieldOf("construido", false).forGetter(m -> m.obra > 0),
-		Codec.INT.optionalFieldOf("obra", 0).forGetter(m -> m.obra)
-	).apply(i, (muertos, construido, obra) -> new Muertos(muertos, construido ? Math.max(1, obra) : 0)));
+		Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).fieldOf("muertos").forGetter(m -> m.retoDesde)
+	).apply(i, Muertos::new));
 	private static final SavedDataType<Muertos> TYPE = new SavedDataType<>(
-		PermaDePana.id("valhalla"), () -> new Muertos(Map.of(), 0), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE
+		PermaDePana.id("valhalla"), () -> new Muertos(Map.of()), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE
 	);
 
 	private final Map<UUID, Long> retoDesde;
-	/** Versión de la construcción que tiene el mundo; 0 si no hay ninguna. */
-	private int obra;
 
-	private Muertos(Map<UUID, Long> retoDesde, int obra) {
+	private Muertos(Map<UUID, Long> retoDesde) {
 		this.retoDesde = new HashMap<>(retoDesde);
-		this.obra = obra;
 	}
 
 	public static Muertos de(MinecraftServer server) {
@@ -62,14 +56,5 @@ public class Muertos extends SavedData {
 	/** Ticks que faltan para poder retar al guerrero. */
 	public long espera(UUID jugador, long ahora) {
 		return Math.max(0L, this.retoDesde.getOrDefault(jugador, 0L) - ahora);
-	}
-
-	int obra() {
-		return this.obra;
-	}
-
-	void fijarObra(int version) {
-		this.obra = version;
-		this.setDirty();
 	}
 }

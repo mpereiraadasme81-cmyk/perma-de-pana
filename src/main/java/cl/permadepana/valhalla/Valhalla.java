@@ -47,6 +47,8 @@ public final class Valhalla {
 	}
 
 	public static void registrar() {
+		GeneradorDelSalon.registrar();
+		ServerLifecycleEvents.SERVER_STARTING.register(Construccion::apartarAnterior);
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			DUELOS.clear();
 			CAIDOS.clear();
@@ -54,11 +56,7 @@ public final class Valhalla {
 				PermaDePana.LOGGER.warn("Este mundo no tiene la dimensión {}: los muertos quedan como en el juego normal", DIMENSION.identifier());
 				return;
 			}
-			Muertos muertos = Muertos.de(server);
-			if (muertos.obra() < Construccion.VERSION) {
-				Construccion.construir(nivel(server), muertos.obra() > 0);
-				muertos.fijarObra(Construccion.VERSION);
-			}
+			Construccion.construir(server);
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Valhalla::tick);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entidad, fuente, cantidad) -> permiteDano(entidad, fuente));
@@ -69,7 +67,8 @@ public final class Valhalla {
 			}
 		});
 		ServerPlayConnectionEvents.JOIN.register((conexion, emisor, server) -> alEntrar(conexion.getPlayer()));
-		ServerPlayConnectionEvents.DISCONNECT.register((conexion, server) -> alSalir(conexion.getPlayer(), server));
+		// ServerPlayConnectionEvents.DISCONNECT puede llegar desde el hilo de red, y terminar un duelo saca al guerrero del mundo.
+		ServerPlayerEvents.LEAVE.register(jugador -> alSalir(jugador, jugador.level().getServer()));
 		UseBlockCallback.EVENT.register((jugador, level, mano, golpe) -> {
 			if (level.dimension() != DIMENSION || !level.getBlockState(golpe.getBlockPos()).is(Blocks.BELL)) {
 				return InteractionResult.PASS;
@@ -173,11 +172,8 @@ public final class Valhalla {
 			}
 		}
 
-		if (valhalla.getGameTime() % 100 == 0 && !valhalla.players().isEmpty()) {
-			Construccion.quitarCartelesViejos(valhalla);
-		}
-		if (valhalla.getGameTime() % TICKS_ENTRE_BANQUETES == 0 && !valhalla.players().isEmpty()) {
-			Construccion.servirBanquete(valhalla);
+		if (valhalla.getGameTime() % TICKS_ENTRE_BANQUETES == 0) {
+			valhalla.players().forEach(jugador -> Construccion.servirBanquete(valhalla, jugador.blockPosition()));
 		}
 	}
 
@@ -208,7 +204,7 @@ public final class Valhalla {
 		jugador.getFoodData().setSaturation(5.0F);
 	}
 
-	private static void retar(ServerPlayer jugador) {
+	static void retar(ServerPlayer jugador) {
 		if (!esMuerto(jugador) || DUELOS.containsKey(jugador.getUUID())) {
 			return;
 		}
@@ -225,7 +221,7 @@ public final class Valhalla {
 		while (arenaOcupada(arena)) {
 			arena++;
 		}
-		if (arena >= Construccion.ARENAS_DE_DUELO) {
+		if (arena >= Salon.ARENAS_DE_DUELO) {
 			jugador.sendSystemMessage(Component.literal("Todas las arenas de duelo están ocupadas. Espera a que termine alguno.").withStyle(ChatFormatting.RED));
 			return;
 		}
@@ -254,8 +250,11 @@ public final class Valhalla {
 	}
 
 	private static void alEntrar(ServerPlayer jugador) {
-		// Un duelo no sobrevive a una desconexión ni a un reinicio.
-		if (esMuerto(jugador) && enValhalla(jugador) && jugador.isAlive() && Construccion.enZonaDeDuelos(jugador.position())) {
+		if (!esMuerto(jugador) || !enValhalla(jugador) || !jugador.isAlive()) {
+			return;
+		}
+		// Un duelo no sobrevive a una desconexión ni a un reinicio, y el salón pudo cambiar mientras no estaba.
+		if (Construccion.enZonaDeDuelos(jugador.position()) || !jugador.level().noCollision(jugador)) {
 			alSalon(jugador);
 		}
 	}

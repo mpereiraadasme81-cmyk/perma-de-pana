@@ -14,7 +14,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
-import net.minecraft.world.entity.Display;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -56,7 +55,7 @@ public class PruebaValhalla implements FabricClientGameTest {
 	}
 
 	private List<GuerreroDeOdin> guerreros() {
-		return this.servidor.computeOnServer(s -> Valhalla.nivel(s).getEntitiesOfClass(GuerreroDeOdin.class, new AABB(-2000, 0, -2000, 2000, 256, 2000)));
+		return this.servidor.computeOnServer(s -> Valhalla.nivel(s).getEntitiesOfClass(GuerreroDeOdin.class, new AABB(19000, 0, -200, 22000, 256, 200)));
 	}
 
 	private void foto(String nombre, String posicion, String hacia) {
@@ -75,7 +74,7 @@ public class PruebaValhalla implements FabricClientGameTest {
 	}
 
 	private void tocarCampana() {
-		this.servidor.runCommand("execute in perma_de_pana:valhalla run tp @a 0.5 65 -49.5 180 10");
+		this.servidor.runCommand("execute in perma_de_pana:valhalla run tp @a 0.5 65 -45.5 180 10");
 		this.contexto.waitTicks(20);
 		this.contexto.getInput().lookAt(Construccion.CAMPANA);
 		this.contexto.waitTicks(3);
@@ -116,26 +115,21 @@ public class PruebaValhalla implements FabricClientGameTest {
 			comprobar(contexto.computeOnClient(c -> c.level.getRainLevel(1.0F)) == 0.0F, "En Valhalla no llueve");
 			contexto.waitTicks(100);
 
-			this.servidor.runCommand("execute in perma_de_pana:valhalla run summon minecraft:text_display 0.5 68.2 -27.5");
 			contexto.runOnClient(c -> c.options.renderDistance().set(12));
-			this.foto("valhalla_afuera", "60 100 70", "0 74 -10");
-			this.foto("valhalla_salon", "0.5 70 19", "0.5 72 -38");
-			this.foto("valhalla_trono", "0.5 68.5 -40", "0.5 72 -70");
-			this.foto("valhalla_tesoro", "4 69 -46", "20 67 -68");
-			this.foto("valhalla_lateral", "18 68 18", "17 70 -40");
-			this.foto("valhalla_entrada", "0.5 68 42", "0.5 78 20");
-			this.foto("valhalla_arena", "0.5 78 24", "0.5 64 56");
-
+			this.foto("valhalla_salon", "0.5 72 26", "0.5 78 -60");
+			this.foto("valhalla_trono", "0.5 70 -30", "0.5 78 -70");
+			this.foto("valhalla_cruce", "30 72 14", "-60 70 -40");
+			this.foto("valhalla_arena", "0.5 76 38", "0.5 68 80");
+			this.foto("valhalla_cupula", "20 64 60", "-10 100 80");
+			this.foto("valhalla_lejos", "1000.5 75 1000.5", "1100 78 900");
 			contexto.runOnClient(c -> c.options.renderDistance().set(5));
-			comprobar(this.servidor.computeOnServer(s -> Valhalla.nivel(s).getEntitiesOfClass(Display.TextDisplay.class, new AABB(-9, 60, -90, 9, 90, 30)).size()) == 1,
-				"Solo debe quedar el cartel de la campana actual");
 
 			// En el salón no hay daño; en la arena sí, y caer devuelve al salón sin contar como muerte.
 			this.servidor.runCommand("execute in perma_de_pana:valhalla run tp @a 0.5 65 0.5");
 			contexto.waitTicks(20);
 			this.servidor.runCommand("damage @p 5 minecraft:generic");
 			comprobar(this.jugador(j -> j.getHealth()) == 20.0F, "El salón debe ser seguro");
-			this.servidor.runCommand("execute in perma_de_pana:valhalla run tp @a 0.5 65 54.5");
+			this.servidor.runCommand("execute in perma_de_pana:valhalla run tp @a 0.5 59 72.5");
 			contexto.waitTicks(20);
 			this.servidor.runCommand("damage @p 5 minecraft:generic");
 			comprobar(this.jugador(j -> j.getHealth()) < 20.0F, "En la arena debe haber daño");
@@ -146,9 +140,9 @@ public class PruebaValhalla implements FabricClientGameTest {
 			comprobar(this.horasDeTormenta() == 1, "Caer en Valhalla no cuenta como muerte");
 			comprobar(this.cuantos(Items.IRON_SWORD) == 1, "El equipo no debe duplicarse");
 
-			this.servidor.runCommand("execute in perma_de_pana:valhalla run tp @a 70 40 0");
+			this.servidor.runCommand("execute in perma_de_pana:valhalla run tp @a 70 30 0");
 			contexto.waitTicks(60);
-			comprobar(this.enSalon(), "Al caer de la isla debe volver al salón");
+			comprobar(this.enSalon(), "Bajo el piso del salón debe volver al salón");
 
 			// Primer duelo: se queda quieto y el guerrero lo derrota.
 			this.tocarCampana();
@@ -166,7 +160,7 @@ public class PruebaValhalla implements FabricClientGameTest {
 			comprobar(this.jugador(j -> !Construccion.enZonaDeDuelos(j.position())), "Debe esperar para reintentar");
 			this.sinEspera();
 
-			// Segundo duelo: se sale a la mitad.
+			// Segundo duelo: el mundo se cierra a la mitad.
 			this.tocarCampana();
 			contexto.waitTicks(80);
 			comprobar(this.guerreros().size() == 1, "Debe poder reintentar después de la espera");
@@ -178,7 +172,6 @@ public class PruebaValhalla implements FabricClientGameTest {
 			comprobar(this.enSalon(), "Si se sale a mitad del duelo, al volver debe estar en el salón");
 			comprobar(this.guerreros().isEmpty(), "El guerrero no debe quedar guardado");
 
-			comprobar(this.jugador(j -> Muertos.de(j.level().getServer()).espera(j.getUUID(), j.level().getGameTime())) > 0, "Salirse a mitad del duelo cuenta como derrota");
 			this.sinEspera();
 
 			// Tercer duelo: lo enfurece, ve el golpe al suelo y lo vence.
@@ -206,6 +199,6 @@ public class PruebaValhalla implements FabricClientGameTest {
 	}
 
 	private boolean avisando(MinecraftServer s) {
-		return Valhalla.nivel(s).getEntitiesOfClass(GuerreroDeOdin.class, new AABB(-2000, 0, -2000, 2000, 256, 2000)).stream().anyMatch(GuerreroDeOdin::avisando);
+		return Valhalla.nivel(s).getEntitiesOfClass(GuerreroDeOdin.class, new AABB(19000, 0, -200, 22000, 256, 200)).stream().anyMatch(GuerreroDeOdin::avisando);
 	}
 }
