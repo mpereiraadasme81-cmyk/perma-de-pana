@@ -6,6 +6,12 @@ Mod de Fabric para el servidor Hardcore Perma De Pana. Va en el servidor y en el
 - Compilar: `./gradlew build` (el mod queda en `build/libs/`)
 - Prueba con un cliente real y capturas: `./gradlew runClientGameTest`
 
+## Spawn: Yggdrasil
+
+`execute positioned X Y Z run function perma_de_pana:spawn` levanta el spawn con el centro en esas coordenadas y deja ahí el punto de aparición. Y es la altura de los pies de quien pisa el suelo. Reemplaza el terreno en unos 45 bloques a la redonda, así que conviene un lugar plano y usarlo antes de que entren jugadores.
+
+Las piezas se generan con `python3 herramientas/yggdrasil.py src/main/resources/data/perma_de_pana/structure bloques.txt`, donde `bloques.txt` es la lista de ids de bloques del juego.
+
 ## Cambios base
 
 - **Muertes:** todos ven un valknut, el símbolo nórdico de los caídos, con el nombre del jugador y la causa de muerte debajo, en letras con forma de runas.
