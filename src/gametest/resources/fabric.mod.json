@@ -6,6 +6,6 @@
 	"environment": "*",
 	"mixins": ["perma_de_pana_test.mixins.json"],
 	"entrypoints": {
-		"fabric-client-gametest": ["cl.permadepana.test.PruebaCliente", "cl.permadepana.test.PruebaTormenta", "cl.permadepana.valhalla.PruebaValhalla"]
+		"fabric-client-gametest": ["cl.permadepana.test.PruebaCliente", "cl.permadepana.test.PruebaTormenta", "cl.permadepana.test.PruebaAldeanos", "cl.permadepana.valhalla.PruebaValhalla"]
 	}
 }
