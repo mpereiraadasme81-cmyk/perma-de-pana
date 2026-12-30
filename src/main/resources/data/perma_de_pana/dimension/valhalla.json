@@ -1,0 +1,7 @@
+{
+	"type": "perma_de_pana:valhalla",
+	"generator": {
+		"type": "perma_de_pana:salon",
+		"biome": "perma_de_pana:valhalla"
+	}
+}

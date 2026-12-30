@@ -1,5 +1,7 @@
 package cl.permadepana;
 
+import cl.permadepana.valhalla.GuerreroDeOdin;
+import cl.permadepana.valhalla.Valhalla;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -15,6 +17,8 @@ public class PermaDePana implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		Tormenta.registrar();
+		GuerreroDeOdin.registrar();
+		Valhalla.registrar();
 		LOGGER.info("Perma De Pana cargado");
 	}
 }

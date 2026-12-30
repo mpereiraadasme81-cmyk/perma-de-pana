@@ -18,3 +18,12 @@ Las piezas se generan con `python3 herramientas/yggdrasil.py src/main/resources/
 - **Tótems:** cuando un jugador usa un tótem, el chat anuncia quién fue, las coordenadas y la dimensión.
 - **Tormenta:** cada muerte suma 1 hora de Hræsvelgr, una tormenta eléctrica con el nombre del gigante águila que crea el viento. Dormir pasa la noche, pero no quita la tormenta. El tiempo corre mientras el servidor está activo y se conserva al reiniciar. Un texto sobre la hotbar muestra cuánto queda.
 - **Aldeanos:** no tradean; al hacerles clic niegan con la cabeza. El comerciante errante sigue vendiendo.
+
+## Valhalla
+
+Quien muere no queda como espectador: aparece en Valhalla, una dimensión que es entera un salón de oro sin fin, en modo aventura y con equipo de hierro. Sus cosas quedan donde murió.
+
+- **Salón:** sin daño, con naves que se repiten en todas direcciones, el trono de Odín al centro y tortas en las mesas que se reponen cada minuto. Lo genera `GeneradorDelSalon` a partir del plano en `Salon`; al cambiarlo hay que cambiar `VERSION` en `Construccion`, y los mundos existentes apartan la Valhalla anterior y la generan de nuevo.
+- **Arena:** bajo la cúpula, los muertos pelean entre ellos. Quien cae reaparece en el salón, sin anuncio de muerte ni tormenta.
+- **Volver a la vida:** la campana frente al trono reta al guerrero de Odín, a solas y en una arena aparte. Quien lo vence vuelve al mundo en supervivencia. Quien pierde, o se desconecta a mitad del duelo, espera 30 minutos para reintentar.
+- El equipo de Valhalla no sale de ahí, y la tormenta no llega.
