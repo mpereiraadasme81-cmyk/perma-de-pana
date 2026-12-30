@@ -237,9 +237,6 @@ def estela(a, cuerpo, luz, runa, detalle=None):
     def bl(u, v, y): return luz if v > .02 and (round(u), y) in cara else cuerpo()
     losa(a, lambda u, y: abs(u) <= (2.55 if y < 7 else 2.55-(y-6)*.75+.35*sin(a)), bl, 9)
     if detalle: detalle(a)
-def arco(a, cuerpo, luz, remate):
-    def dentro(u, y): return abs(u) <= 4.5-(max(0, y-7)*1.2) and not (abs(u) < 2.0 and 0 < y <= 6)
-    losa(a, dentro, lambda u, v, y: luz if (abs(u) < .7 and y == 8) or (2.4 < abs(u) < 3.6 and y in (2, 5)) else remate() if y >= 7 else cuerpo(), 10)
 def corro(a, fn, n=9, r0=3.2, r1=5.2):
     cx, cz = pol(RAD, a)
     for _ in range(n):
@@ -249,9 +246,8 @@ def suelo(b, arriba=None, p=.5):
     def f(x, z):
         put(x, 0, z, b() if callable(b) else b); put(x, 1, z, arriba if arriba and random.random() < p else AIRE)
     return f
-Y_ALGIZ = ['#.#.#', '.###.', '..#..', '..#..', '..#..']
-arco(270, lambda: pick('quartz_bricks',3,'smooth_quartz',2,'calcite',1), 'ochre_froglight', lambda: pick('yellow_terracotta',1,'cut_sandstone',2,'smooth_sandstone',1))
-arco(190, lambda: pick('deepslate_bricks',4,'cracked_deepslate_bricks',2,'polished_blackstone_bricks',2), 'waxed_copper_bulb[lit=true]', lambda: pick('waxed_cut_copper',2,'waxed_exposed_cut_copper',2))
+estela(270, lambda: pick('quartz_bricks',3,'smooth_quartz',2,'calcite',1), 'ochre_froglight', ['.#...', '.##..', '.#.#.', '.##..', '.#.#.', '.#...', '.#...'])
+estela(190, lambda: pick('deepslate_bricks',4,'cracked_deepslate_bricks',2,'polished_blackstone_bricks',2), 'waxed_copper_bulb[lit=true]', ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'])
 estela(310, lambda: pick('mossy_stone_bricks',3,'mossy_cobblestone',3,'moss_block',2), 'verdant_froglight', ['..#..', '.#.#.', '#...#', '.#.#.', '..#..', '.#.#.', '#...#'])
 estela(230, lambda: pick('diorite',2,'calcite',2,'polished_diorite',2), 'pearlescent_froglight', ['#...#', '##.##', '#.#.#', '#...#', '#...#'])
 estela(350, lambda: pick('stone',3,'andesite',2,'cobblestone',2,'stone_bricks',2), 'glowstone', ['#...#', '##.##', '#.#.#', '##.##', '#...#', '#...#'])
@@ -267,23 +263,12 @@ corro(270, suelo(lambda: pick('calcite',1,'smooth_quartz',1)), 12)
 x, z = pol(29.8, 119); put(x, 0, z, 'soul_soil'); put(x, 1, z, 'soul_fire')
 for a, n, d in ((270, 'Asgard', 'Reino de los Æsir'), (310, 'Vanaheim', 'Reino de los Vanir'), (230, 'Álfheim', 'Elfos de la luz'), (350, 'Midgard', 'Los humanos'),
                 (30, 'Jötunheim', 'Los gigantes'), (190, 'Nidavellir', 'Los enanos'), (150, 'Niflheim', 'Hielo y niebla'), (70, 'Muspelheim', 'Fuego de Surt'), (110, 'Helheim', 'Los muertos')):
-    x, z = pol(30.4, a+(6.5 if a in (270, 190) else 0)); put(x, 0, z, 'stone_bricks'); cartel(x, 1, z, a, ['', n, d])
+    x, z = pol(30.4, a); put(x, 0, z, 'stone_bricks'); cartel(x, 1, z, a, ['', n, d])
 
-# ---------- Portales de madera y faroles en los caminos ----------
+# ---------- Faroles en los caminos ----------
 def en(a, r, u, y, b, **k):
     x, z = pol(r, a); put(x-u*sin(radians(a)), y, z+u*cos(radians(a)), b, **k)
 for s in SALIDAS:
-    for u in (-3.5, 3.5):
-        for y in range(-2, 9): en(s, 40, u, y, 'spruce_log[axis=y]')
-        en(s, 40, u, 1, 'stone_bricks'); en(s, 39, u, 1, 'mossy_stone_brick_slab[type=bottom]')
-    i = -5.0
-    while i <= 5:
-        en(s, 40, i, 7, 'stripped_spruce_wood'); i += .5
-    i = 0.0
-    while i <= 7.5:                                 # hastial: dos vigas que se cruzan y siguen hacia arriba
-        for m in (-1, 1): en(s, 40, (5.5-i)*m, 7+i, 'dark_oak_wood')
-        i += .25
-    for u in (-2, 2): en(s, 40, u, 6, 'lantern[hanging=true]')
     for r in (18, 23, 33):
         for u in (-3.6, 3.6):
             en(s, r, u, 0, 'cobblestone'); en(s, r, u, 1, 'cobblestone_wall'); en(s, r, u, 2, 'spruce_fence'); en(s, r, u, 3, 'spruce_fence'); en(s, r, u, 4, 'lantern')
