@@ -1,5 +1,6 @@
 package cl.permadepana.test;
 
+import cl.permadepana.valhalla.Revivir;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -36,6 +37,7 @@ public class PruebaCliente implements FabricClientGameTest {
 			contexto.waitTicks(35);
 			contexto.takeScreenshot("muerte_corta");
 
+			Revivir.alJugador(servidor);
 			contexto.waitTicks(150);
 			servidor.runCommand("execute at @p run summon minecraft:zombie ~ ~ ~5 {NoAI:1b,Tags:[\"z\"],CustomName:\"Zombi con un nombre bastante largo\","
 				+ "equipment:{mainhand:{id:\"minecraft:iron_sword\",components:{\"minecraft:custom_name\":\"Espada de nombre también muy largo\"}}}}");

@@ -1,0 +1,13 @@
+{
+	"type": "perma_de_pana:valhalla",
+	"generator": {
+		"type": "minecraft:flat",
+		"settings": {
+			"biome": "perma_de_pana:valhalla",
+			"features": false,
+			"lakes": false,
+			"layers": [],
+			"structure_overrides": []
+		}
+	}
+}

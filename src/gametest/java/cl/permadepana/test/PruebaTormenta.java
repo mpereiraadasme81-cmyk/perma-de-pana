@@ -2,6 +2,7 @@ package cl.permadepana.test;
 
 import cl.permadepana.Tormenta;
 import cl.permadepana.test.mixin.HudAccessor;
+import cl.permadepana.valhalla.Revivir;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -65,7 +66,9 @@ public class PruebaTormenta implements FabricClientGameTest {
 			comprobarTexto(contexto, "");
 
 			servidor.runCommand("kill @p");
-			contexto.waitTicks(130);
+			contexto.waitTicks(20);
+			Revivir.alJugador(servidor);
+			contexto.waitTicks(110);
 			comprobar(truena(servidor), "La muerte debe traer una tormenta");
 			comprobarRestante(servidor, HORA);
 			comprobarTexto(contexto, "Tormenta: 0:59:\\d\\d");
@@ -77,6 +80,8 @@ public class PruebaTormenta implements FabricClientGameTest {
 			comprobarTexto(contexto, "Tormenta: 1:59:\\d\\d");
 			contexto.takeScreenshot("tormenta_dos_muertes");
 
+			Revivir.alJugador(servidor);
+			contexto.waitTicks(20);
 			servidor.runCommand("title @a actionbar \"Aviso del juego\"");
 			contexto.waitTicks(40);
 			comprobarTexto(contexto, "Aviso del juego");
