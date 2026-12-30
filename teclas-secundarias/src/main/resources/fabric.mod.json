@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "teclas_secundarias",
+	"version": "${version}",
+	"name": "Teclas Secundarias",
+	"description": "Permite asignar una segunda tecla (o botón del mouse) a cada acción del juego. Controles → Teclas secundarias.",
+	"authors": ["Martín"],
+	"environment": "client",
+	"entrypoints": {
+		"client": ["cl.permadepana.teclas.TeclasSecundarias"]
+	},
+	"mixins": ["teclas_secundarias.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.2",
+		"java": ">=25"
+	}
+}
