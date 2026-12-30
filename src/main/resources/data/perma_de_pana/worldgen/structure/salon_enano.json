@@ -1,0 +1,7 @@
+{
+	"type": "perma_de_pana:salon_enano",
+	"biomes": "perma_de_pana:cavernas_enanas",
+	"spawn_overrides": {},
+	"step": "surface_structures",
+	"terrain_adaptation": "beard_box"
+}

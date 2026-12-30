@@ -1,5 +1,6 @@
 package cl.permadepana;
 
+import cl.permadepana.nidavellir.Nidavellir;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -54,6 +55,8 @@ public final class Anuncios {
 			return "Nether";
 		} else if (dimension == Level.END) {
 			return "End";
+		} else if (dimension == Nidavellir.DIMENSION) {
+			return "Nidavellir";
 		}
 		return dimension.identifier().toString();
 	}

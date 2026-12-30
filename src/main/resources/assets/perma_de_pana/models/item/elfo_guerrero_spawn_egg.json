@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "perma_de_pana:item/elfo_guerrero_spawn_egg"
+  }
+}

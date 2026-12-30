@@ -7,7 +7,8 @@
 	"authors": ["Martín"],
 	"environment": "*",
 	"entrypoints": {
-		"main": ["cl.permadepana.PermaDePana"]
+		"main": ["cl.permadepana.PermaDePana"],
+		"client": ["cl.permadepana.client.nidavellir.NidavellirCliente"]
 	},
 	"mixins": [
 		"perma_de_pana.mixins.json",
