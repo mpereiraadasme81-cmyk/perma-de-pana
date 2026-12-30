@@ -1,17 +1,11 @@
 package cl.permadepana;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerBossEvent;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.datafix.DataFixTypes;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.level.saveddata.WeatherData;
@@ -20,25 +14,17 @@ import net.minecraft.world.level.saveddata.WeatherData;
 public class Tormenta extends SavedData {
 	public static final int TICKS_POR_MUERTE = 60 * 60 * 20;
 
-	private static final Codec<Tormenta> CODEC = RecordCodecBuilder.create(i -> i.group(
-		Codec.INT.fieldOf("restante").forGetter(t -> t.restante),
-		// La 0.3.0 no guardaba el total.
-		Codec.INT.optionalFieldOf("total").forGetter(t -> Optional.of(t.total))
-	).apply(i, (restante, total) -> new Tormenta(restante, total.orElse(restante))));
+	private static final String MARCA = "perma_de_pana:tormenta";
+
+	private static final Codec<Tormenta> CODEC = Codec.INT.fieldOf("restante").xmap(Tormenta::new, t -> t.restante).codec();
 	private static final SavedDataType<Tormenta> TYPE = new SavedDataType<>(
-		PermaDePana.id("tormenta"), () -> new Tormenta(0, 0), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE
+		PermaDePana.id("tormenta"), () -> new Tormenta(0), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE
 	);
 
-	private final ServerBossEvent barra = new ServerBossEvent(
-		UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS
-	);
 	private int restante;
-	/** Duración acumulada desde que empezó la tormenta; es la barra llena. */
-	private int total;
 
-	private Tormenta(int restante, int total) {
+	private Tormenta(int restante) {
 		this.restante = restante;
-		this.total = total;
 	}
 
 	public static Tormenta de(MinecraftServer server) {
@@ -59,7 +45,6 @@ public class Tormenta extends SavedData {
 	}
 
 	public void sumarMuerte() {
-		this.total = this.restante == 0 ? TICKS_POR_MUERTE : this.total + TICKS_POR_MUERTE;
 		this.fijarRestante(this.restante + TICKS_POR_MUERTE);
 	}
 
@@ -70,12 +55,15 @@ public class Tormenta extends SavedData {
 
 		this.fijarRestante(this.restante - 1);
 		if (this.restante == 0) {
-			this.barra.removeAllPlayers();
+			mostrar(server, "");
 			server.overworld().resetWeatherCycle();
 			return;
 		}
 
-		this.actualizarBarra(server.getPlayerList().getPlayers());
+		if (this.restante % 20 == 0) {
+			int segundos = this.restante / 20;
+			mostrar(server, "Tormenta: %d:%02d:%02d".formatted(segundos / 3600, segundos / 60 % 60, segundos % 60));
+		}
 
 		// Se repone en cada tick, antes de que avance el clima: así ni dormir ni /weather la quitan.
 		WeatherData clima = server.getWeatherData();
@@ -86,16 +74,13 @@ public class Tormenta extends SavedData {
 		clima.setThunderTime(this.restante + 1);
 	}
 
-	private void actualizarBarra(List<ServerPlayer> conectados) {
-		for (ServerPlayer jugador : List.copyOf(this.barra.getPlayers())) {
-			if (!conectados.contains(jugador)) {
-				this.barra.removePlayer(jugador);
-			}
-		}
+	private static void mostrar(MinecraftServer server, String texto) {
+		Component mensaje = Component.literal(texto).withStyle(estilo -> estilo.withColor(ChatFormatting.AQUA).withInsertion(MARCA));
+		server.getPlayerList().broadcastSystemMessage(mensaje, true);
+	}
 
-		int segundos = (this.restante + 19) / 20;
-		this.barra.setName(Component.literal("Tormenta: %d:%02d:%02d".formatted(segundos / 3600, segundos / 60 % 60, segundos % 60)));
-		this.barra.setProgress(Math.clamp(segundos * 20.0F / this.total, 0.0F, 1.0F));
-		conectados.forEach(this.barra::addPlayer);
+	/** Si el texto sobre la hotbar es la cuenta regresiva, y no un aviso del juego. */
+	public static boolean esCuenta(Component mensaje) {
+		return MARCA.equals(mensaje.getStyle().getInsertion());
 	}
 }
