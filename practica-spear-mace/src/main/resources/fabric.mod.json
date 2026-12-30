@@ -1,0 +1,18 @@
+{
+	"schemaVersion": 1,
+	"id": "practica_spear_mace",
+	"version": "${version}",
+	"name": "Práctica Spear Mace",
+	"description": "Práctica de spear mace y elytra mace: HUD, medidor de swaps, objetivos y entrenador de elytra. Para singleplayer o LAN.",
+	"authors": ["Martín"],
+	"environment": "*",
+	"entrypoints": {
+		"main": ["cl.permadepana.practica.Practica"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

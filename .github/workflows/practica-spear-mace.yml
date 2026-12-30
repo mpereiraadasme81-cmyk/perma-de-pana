@@ -1,0 +1,28 @@
+name: Compilar Práctica Spear Mace
+
+on:
+  push:
+    paths:
+      - 'practica-spear-mace/**'
+      - '.github/workflows/practica-spear-mace.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: practica-spear-mace
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+      - run: ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: practica-spear-mace
+          path: practica-spear-mace/build/libs/*.jar
