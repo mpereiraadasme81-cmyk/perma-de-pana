@@ -64,7 +64,10 @@ public class PruebaValhalla implements FabricClientGameTest {
 		this.servidor.runCommand("gamemode spectator @a");
 		this.servidor.runCommand("execute in perma_de_pana:valhalla run tp @a " + posicion + " facing " + hacia);
 		this.contexto.waitTicks(60);
+		this.contexto.getInput().pressKey(opciones -> opciones.keyToggleGui);
+		this.contexto.waitTicks(2);
 		this.contexto.takeScreenshot(nombre);
+		this.contexto.getInput().pressKey(opciones -> opciones.keyToggleGui);
 		this.servidor.runCommand("gamemode adventure @a");
 	}
 

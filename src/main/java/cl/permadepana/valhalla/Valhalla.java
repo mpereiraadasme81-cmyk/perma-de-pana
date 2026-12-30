@@ -50,6 +50,10 @@ public final class Valhalla {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			DUELOS.clear();
 			CAIDOS.clear();
+			if (!existe(server)) {
+				PermaDePana.LOGGER.warn("Este mundo no tiene la dimensión {}: los muertos quedan como en el juego normal", DIMENSION.identifier());
+				return;
+			}
 			Muertos muertos = Muertos.de(server);
 			if (!muertos.construido()) {
 				Construccion.construir(nivel(server));
@@ -77,6 +81,11 @@ public final class Valhalla {
 		});
 	}
 
+	/** El servidor de pruebas automáticas del juego arma su propio mundo, sin las dimensiones de los mods. */
+	private static boolean existe(MinecraftServer server) {
+		return server.getLevel(DIMENSION) != null;
+	}
+
 	public static ServerLevel nivel(MinecraftServer server) {
 		ServerLevel level = server.getLevel(DIMENSION);
 		if (level == null) {
@@ -90,7 +99,10 @@ public final class Valhalla {
 	}
 
 	public static void alMorir(ServerPlayer jugador) {
-		Muertos.de(jugador.level().getServer()).agregar(jugador.getUUID());
+		MinecraftServer server = jugador.level().getServer();
+		if (existe(server)) {
+			Muertos.de(server).agregar(jugador.getUUID());
+		}
 	}
 
 	/** Dónde aparece un muerto. */
@@ -129,6 +141,9 @@ public final class Valhalla {
 	}
 
 	private static void tick(MinecraftServer server) {
+		if (!existe(server)) {
+			return;
+		}
 		for (Duelo duelo : new ArrayList<>(DUELOS.values())) {
 			Duelo.Resultado resultado = duelo.tick();
 			if (resultado == Duelo.Resultado.EN_CURSO) {
