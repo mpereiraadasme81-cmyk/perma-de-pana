@@ -62,7 +62,7 @@ public class Tormenta extends SavedData {
 
 		if (this.restante % 20 == 0) {
 			int segundos = this.restante / 20;
-			mostrar(server, "Tormenta: %d:%02d:%02d".formatted(segundos / 3600, segundos / 60 % 60, segundos % 60));
+			mostrar(server, "Hræsvelgr: %d:%02d:%02d".formatted(segundos / 3600, segundos / 60 % 60, segundos % 60));
 		}
 
 		// Se repone en cada tick, antes de que avance el clima: así ni dormir ni /weather la quitan.

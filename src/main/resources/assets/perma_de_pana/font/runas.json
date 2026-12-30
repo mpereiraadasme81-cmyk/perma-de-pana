@@ -1,0 +1,32 @@
+{
+	"providers": [
+		{
+			"type": "bitmap",
+			"file": "perma_de_pana:font/runas.png",
+			"height": 12,
+			"ascent": 11,
+			"chars": [
+				"ABCDEFGHIJKLMNOP",
+				"QRSTUVWXYZ012345",
+				"6789.!?,':-_[]()",
+				"\u00c1\u00c9\u00cd\u00d3\u00da\u00dc\u00d1\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+			]
+		},
+		{
+			"type": "bitmap",
+			"file": "perma_de_pana:font/runas.png",
+			"height": 12,
+			"ascent": 11,
+			"chars": [
+				"abcdefghijklmnop",
+				"qrstuvwxyz\u0000\u0000\u0000\u0000\u0000\u0000",
+				"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+				"\u00e1\u00e9\u00ed\u00f3\u00fa\u00fc\u00f1\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+			]
+		},
+		{
+			"type": "reference",
+			"id": "minecraft:default"
+		}
+	]
+}
