@@ -3,7 +3,11 @@
 		"type": "minecraft:random_spread",
 		"salt": 814203377,
 		"separation": 5,
-		"spacing": 12
+		"spacing": 12,
+		"exclusion_zone": {
+			"chunk_count": 8,
+			"other_set": "perma_de_pana:pueblo_enano"
+		}
 	},
 	"structures": [
 		{

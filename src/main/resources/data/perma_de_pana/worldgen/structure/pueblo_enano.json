@@ -1,0 +1,15 @@
+{
+	"type": "perma_de_pana:pueblo_enano",
+	"biomes": "perma_de_pana:cavernas_enanas",
+	"spawn_overrides": {
+		"monster": {
+			"bounding_box": "full",
+			"spawns": []
+		},
+		"creature": {
+			"bounding_box": "full",
+			"spawns": []
+		}
+	},
+	"step": "surface_structures"
+}

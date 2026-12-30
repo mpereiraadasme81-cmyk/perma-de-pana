@@ -1,0 +1,16 @@
+{
+	"placement": {
+		"type": "minecraft:concentric_rings",
+		"count": 1,
+		"distance": 2,
+		"preferred_biomes": "perma_de_pana:cavernas_enanas",
+		"salt": 0,
+		"spread": 1
+	},
+	"structures": [
+		{
+			"structure": "perma_de_pana:pueblo_enano",
+			"weight": 1
+		}
+	]
+}

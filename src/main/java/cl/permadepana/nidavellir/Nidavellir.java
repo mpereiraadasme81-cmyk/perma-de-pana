@@ -41,6 +41,13 @@ public final class Nidavellir {
 	public static final StructureType<SalonEnano> SALON = Registry.register(BuiltInRegistries.STRUCTURE_TYPE, PermaDePana.id("salon_enano"),
 		() -> SalonEnano.CODEC);
 
+	public static final StructurePieceType PUEBLO_PIEZA = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, PermaDePana.id("pueblo_enano"),
+		(StructurePieceType.ContextlessType)PuebloEnanoPieza::new);
+	public static final StructurePieceType CAMINO_PIEZA = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, PermaDePana.id("camino_enano"),
+		(StructurePieceType.ContextlessType)CaminoEnanoPieza::new);
+	public static final StructureType<PuebloEnano> PUEBLO = Registry.register(BuiltInRegistries.STRUCTURE_TYPE, PermaDePana.id("pueblo_enano"),
+		() -> PuebloEnano.CODEC);
+
 	private Nidavellir() {
 	}
 
@@ -65,6 +72,7 @@ public final class Nidavellir {
 		SpawnPlacements.register(ELFO_GUERRERO, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules);
 		SpawnPlacements.register(ELFO_HECHICERO, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules);
 		PortalNidavellir.registrar();
+		Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, PermaDePana.id("fuera_del_pueblo"), FueraDelPueblo.CODEC);
 
 		Item[] huevos = {
 			huevo("enano_herrero", ENANO_HERRERO), huevo("enano_minero", ENANO_MINERO),
