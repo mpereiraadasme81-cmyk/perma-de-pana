@@ -11,3 +11,9 @@ Mod de Fabric para el servidor Hardcore Perma De Pana. Va en el servidor y en el
 - **Muertes:** todos ven el título "De Pana Death", con el nombre del jugador y la causa de muerte en el subtítulo.
 - **Tótems:** cuando un jugador usa un tótem, el chat anuncia quién fue, las coordenadas y la dimensión.
 - **Tormenta:** cada muerte suma 1 hora de tormenta eléctrica. Dormir pasa la noche, pero no quita la tormenta. El tiempo corre mientras el servidor está activo y se conserva al reiniciar. Una barra arriba de la pantalla muestra cuánto queda.
+
+## Spawn: Yggdrasil
+
+`execute positioned X Y Z run function perma_de_pana:spawn` levanta el spawn con el centro en esas coordenadas y deja ahí el punto de aparición. Y es la altura de los pies de quien pisa el suelo. Reemplaza el terreno en unos 45 bloques a la redonda, así que conviene un lugar plano y usarlo antes de que entren jugadores.
+
+Las piezas se generan con `python3 herramientas/yggdrasil.py src/main/resources/data/perma_de_pana/structure bloques.txt`, donde `bloques.txt` es la lista de ids de bloques del juego.
