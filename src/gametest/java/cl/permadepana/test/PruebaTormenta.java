@@ -1,8 +1,7 @@
 package cl.permadepana.test;
 
 import cl.permadepana.Tormenta;
-import cl.permadepana.test.mixin.BossHealthOverlayAccessor;
-import java.util.stream.Collectors;
+import cl.permadepana.test.mixin.HudAccessor;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -37,15 +36,17 @@ public class PruebaTormenta implements FabricClientGameTest {
 		return servidor.computeOnServer(s -> s.overworld().isThundering() && s.overworld().isRaining());
 	}
 
-	/** Lo que ve el cliente: el texto de la barra, o vacío si no hay ninguna. */
-	private static String barra(ClientGameTestContext contexto) {
-		return contexto.computeOnClient(c -> ((BossHealthOverlayAccessor)c.gui.hud.getBossOverlay()).perma$barras().values().stream()
-			.map(b -> b.getName().getString()).collect(Collectors.joining("|")));
+	/** Lo que el cliente ve sobre la hotbar, o vacío si no hay nada. */
+	private static String texto(ClientGameTestContext contexto) {
+		return contexto.computeOnClient(c -> {
+			HudAccessor hud = (HudAccessor)c.gui.hud;
+			return hud.perma$tiempoDelTexto() > 0 ? hud.perma$texto().getString() : "";
+		});
 	}
 
-	private static void comprobarBarra(ClientGameTestContext contexto, String patron) {
-		String barra = barra(contexto);
-		comprobar(barra.matches(patron), "La barra dice '" + barra + "', se esperaba " + patron);
+	private static void comprobarTexto(ClientGameTestContext contexto, String patron) {
+		String texto = texto(contexto);
+		comprobar(texto.matches(patron), "Sobre la hotbar dice '" + texto + "', se esperaba " + patron);
 	}
 
 	@Override
@@ -61,20 +62,26 @@ public class PruebaTormenta implements FabricClientGameTest {
 			servidor.runCommand("gamemode survival @a");
 			contexto.waitTicks(80);
 			comprobar(restante(servidor) == 0, "No hay tormenta antes de la primera muerte");
-			comprobarBarra(contexto, "");
+			comprobarTexto(contexto, "");
 
 			servidor.runCommand("kill @p");
 			contexto.waitTicks(130);
 			comprobar(truena(servidor), "La muerte debe traer una tormenta");
 			comprobarRestante(servidor, HORA);
-			comprobarBarra(contexto, "Tormenta: 0:59:\\d\\d");
+			comprobarTexto(contexto, "Tormenta: 0:59:\\d\\d");
 			contexto.takeScreenshot("tormenta");
 
 			servidor.runCommand("kill @p");
 			contexto.waitTicks(10);
 			comprobarRestante(servidor, 2 * HORA);
-			comprobarBarra(contexto, "Tormenta: 1:59:\\d\\d");
+			comprobarTexto(contexto, "Tormenta: 1:59:\\d\\d");
 			contexto.takeScreenshot("tormenta_dos_muertes");
+
+			servidor.runCommand("title @a actionbar \"Aviso del juego\"");
+			contexto.waitTicks(40);
+			comprobarTexto(contexto, "Aviso del juego");
+			contexto.waitTicks(50);
+			comprobarTexto(contexto, "Tormenta: 1:59:\\d\\d");
 
 			servidor.runCommand("weather clear");
 			contexto.waitTicks(110);
@@ -102,11 +109,11 @@ public class PruebaTormenta implements FabricClientGameTest {
 			TestServerContext servidor = partida.getServer();
 			comprobarRestante(servidor, 2 * HORA);
 			contexto.waitTicks(20);
-			comprobarBarra(contexto, "Tormenta: 1:59:\\d\\d");
+			comprobarTexto(contexto, "Tormenta: 1:59:\\d\\d");
 			servidor.runOnServer(s -> Tormenta.de(s).fijarRestante(20));
 			contexto.waitTicks(150);
 			comprobar(restante(servidor) == 0 && !truena(servidor), "La tormenta debe terminar al acabarse el tiempo");
-			comprobarBarra(contexto, "");
+			comprobarTexto(contexto, "");
 		}
 	}
 }
