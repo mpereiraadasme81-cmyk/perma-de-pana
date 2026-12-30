@@ -1,0 +1,14 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"salt": 814203377,
+		"separation": 5,
+		"spacing": 12
+	},
+	"structures": [
+		{
+			"structure": "perma_de_pana:salon_enano",
+			"weight": 1
+		}
+	]
+}

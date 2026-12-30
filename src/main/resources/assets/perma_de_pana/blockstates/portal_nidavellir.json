@@ -1,0 +1,10 @@
+{
+	"variants": {
+		"axis=x": {
+			"model": "perma_de_pana:block/portal_nidavellir_ns"
+		},
+		"axis=z": {
+			"model": "perma_de_pana:block/portal_nidavellir_ew"
+		}
+	}
+}

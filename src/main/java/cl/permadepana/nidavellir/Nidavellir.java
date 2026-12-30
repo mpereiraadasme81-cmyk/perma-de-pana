@@ -9,10 +9,18 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 /** Los habitantes de Nidavellir: enanos (pacíficos) y elfos oscuros (hostiles). */
 public final class Nidavellir {
@@ -26,6 +34,12 @@ public final class Nidavellir {
 		EntityType.Builder.of(ElfoHechicero::new, MobCategory.MONSTER).sized(0.6F, 1.95F).eyeHeight(1.7F).clientTrackingRange(8).notInPeaceful());
 	public static final EntityType<OrbeOscuro> ORBE_OSCURO = tipo("orbe_oscuro",
 		EntityType.Builder.<OrbeOscuro>of(OrbeOscuro::new, MobCategory.MISC).noLootTable().sized(0.35F, 0.35F).clientTrackingRange(4).updateInterval(10));
+
+	public static final ResourceKey<Level> DIMENSION = ResourceKey.create(Registries.DIMENSION, PermaDePana.id("nidavellir"));
+	public static final StructurePieceType SALON_PIEZA = Registry.register(BuiltInRegistries.STRUCTURE_PIECE, PermaDePana.id("salon_enano"),
+		(StructurePieceType.ContextlessType)SalonEnanoPieza::new);
+	public static final StructureType<SalonEnano> SALON = Registry.register(BuiltInRegistries.STRUCTURE_TYPE, PermaDePana.id("salon_enano"),
+		() -> SalonEnano.CODEC);
 
 	private Nidavellir() {
 	}
@@ -45,6 +59,12 @@ public final class Nidavellir {
 		FabricDefaultAttributeRegistry.register(ENANO_MINERO, Enano.atributos());
 		FabricDefaultAttributeRegistry.register(ELFO_GUERRERO, ElfoGuerrero.atributos());
 		FabricDefaultAttributeRegistry.register(ELFO_HECHICERO, ElfoHechicero.atributos());
+
+		SpawnPlacements.register(ENANO_HERRERO, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules);
+		SpawnPlacements.register(ENANO_MINERO, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mob::checkMobSpawnRules);
+		SpawnPlacements.register(ELFO_GUERRERO, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules);
+		SpawnPlacements.register(ELFO_HECHICERO, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules);
+		PortalNidavellir.registrar();
 
 		Item[] huevos = {
 			huevo("enano_herrero", ENANO_HERRERO), huevo("enano_minero", ENANO_MINERO),

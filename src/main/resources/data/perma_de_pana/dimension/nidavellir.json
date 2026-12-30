@@ -1,0 +1,11 @@
+{
+	"type": "perma_de_pana:nidavellir",
+	"generator": {
+		"type": "minecraft:noise",
+		"biome_source": {
+			"type": "minecraft:fixed",
+			"biome": "perma_de_pana:cavernas_enanas"
+		},
+		"settings": "perma_de_pana:nidavellir"
+	}
+}

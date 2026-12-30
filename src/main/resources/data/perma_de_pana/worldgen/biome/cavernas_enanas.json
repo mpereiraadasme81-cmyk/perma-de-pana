@@ -1,0 +1,80 @@
+{
+	"attributes": {
+		"minecraft:gameplay/natural_mob_spawns": {
+			"argument": {
+				"spawn_costs": {},
+				"spawns_by_category": {
+					"creature": [
+						{
+							"type": "perma_de_pana:enano_minero",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 2
+							},
+							"weight": 10
+						}
+					],
+					"monster": [
+						{
+							"type": "perma_de_pana:elfo_guerrero",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 3
+							},
+							"weight": 80
+						},
+						{
+							"type": "perma_de_pana:elfo_hechicero",
+							"count": {
+								"type": "minecraft:uniform",
+								"min_inclusive": 1,
+								"max_inclusive": 1
+							},
+							"weight": 20
+						}
+					]
+				}
+			},
+			"modifier": "overlay"
+		}
+	},
+	"carvers": [],
+	"downfall": 0.0,
+	"effects": {
+		"water_color": "#3f76e4"
+	},
+	"has_precipitation": false,
+	"temperature": 1.2,
+	"features": [
+		[],
+		[],
+		[
+			"perma_de_pana:geoda_amatista"
+		],
+		[],
+		[],
+		[],
+		[
+			"perma_de_pana:mineral_carbon",
+			"perma_de_pana:mineral_hierro",
+			"perma_de_pana:mineral_oro",
+			"perma_de_pana:mineral_redstone",
+			"perma_de_pana:mineral_lapis",
+			"perma_de_pana:mineral_esmeralda",
+			"perma_de_pana:mineral_diamante"
+		],
+		[
+			"perma_de_pana:estalactitas",
+			"perma_de_pana:piedra_luminosa"
+		],
+		[
+			"perma_de_pana:manantial_lava"
+		],
+		[
+			"minecraft:glow_lichen"
+		],
+		[]
+	]
+}

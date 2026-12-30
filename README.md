@@ -15,7 +15,20 @@ Mod de Fabric para el servidor Hardcore Perma De Pana. Va en el servidor y en el
 
 ## Nidavellir
 
-La dimensión todavía no existe; por ahora están sus habitantes, que se generan con sus huevos (modo creativo) o con `/summon perma_de_pana:<nombre>`.
+Dimensión subterránea aparte: cavernas enormes sobre un mar de lava, con minerales en las paredes y ruinas de salones enanos.
+
+**Cómo se entra.** Los jugadores construyen un portal en el mundo normal: un marco de ladrillos de pizarra profunda con un hueco de 2×3 como mínimo (21×21 como máximo) y se usa un lingote de oro sobre el marco. El lingote se gasta. Al llegar se crea un portal de regreso. Solo une el mundo normal con Nidavellir, y se apaga si se rompe el marco.
+
+**Qué hay.**
+
+- Minerales comunes, geodas de amatista, piedra luminosa y manantiales de lava. Los ítems nuevos aún no existen.
+- Salones enanos en ruinas, cada uno con una forja, dos cofres y un enano herrero que no se aleja.
+- Enanos mineros repartidos por las cavernas y elfos oscuros en los lugares sin luz.
+- Las camas no sirven para dormir ni para fijar el punto de reaparición.
+
+Para ir directo en modo creativo: `/execute in perma_de_pana:nidavellir run tp @s ~ 80 ~`. Para buscar un salón: `/locate structure perma_de_pana:salon_enano`.
+
+Los habitantes también se generan con sus huevos o con `/summon perma_de_pana:<nombre>`.
 
 - **Enano herrero** (`enano_herrero`): no ataca. Es el único que trabaja la netherita. Con la mano vacía ofrece fundir un lingote (4 fragmentos y 4 lingotes de oro). Con el equipo de diamante o la plantilla en la mano abre su forja, donde se mejora a netherita y se conservan los encantamientos. La receta del lingote y la mejora en mesas de herrería normales están desactivadas.
 - **Enano minero** (`enano_minero`): no ataca. Intercambia minerales y repone sus ofertas cada día de juego.

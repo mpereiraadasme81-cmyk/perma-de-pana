@@ -7,5 +7,6 @@
 	"item.perma_de_pana.enano_herrero_spawn_egg": "Generar enano herrero",
 	"item.perma_de_pana.enano_minero_spawn_egg": "Generar enano minero",
 	"item.perma_de_pana.elfo_guerrero_spawn_egg": "Generar elfo oscuro guerrero",
-	"item.perma_de_pana.elfo_hechicero_spawn_egg": "Generar elfo oscuro hechicero"
+	"item.perma_de_pana.elfo_hechicero_spawn_egg": "Generar elfo oscuro hechicero",
+	"block.perma_de_pana.portal_nidavellir": "Portal a Nidavellir"
 }

@@ -1,0 +1,7 @@
+{
+	"textures": {
+		"particle": "perma_de_pana:block/portal_nidavellir",
+		"portal": "perma_de_pana:block/portal_nidavellir"
+	},
+	"parent": "minecraft:block/nether_portal_ns"
+}
