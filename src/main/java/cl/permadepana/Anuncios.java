@@ -3,6 +3,7 @@ package cl.permadepana;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
@@ -17,17 +18,22 @@ public final class Anuncios {
 	private static final int MANTENER = 100;
 	private static final int DESAPARECER = 20;
 
+	private static final FontDescription SIMBOLOS = new FontDescription.Resource(PermaDePana.id("simbolos"));
+	private static final FontDescription RUNAS = new FontDescription.Resource(PermaDePana.id("runas"));
+	/** Tres triángulos entrelazados, el símbolo nórdico de los caídos. */
+	private static final String VALKNUT = "\uE000";
+
 	private Anuncios() {
 	}
 
 	/** El mensaje de muerte del juego ya trae el nombre y la causa, y cada cliente lo muestra en su idioma. */
 	public static void muerte(ServerPlayer jugador) {
 		PlayerList jugadores = jugador.level().getServer().getPlayerList();
-		Component causa = jugador.getCombatTracker().getDeathMessage();
+		Component causa = Component.empty().withStyle(estilo -> estilo.withFont(RUNAS)).append(jugador.getCombatTracker().getDeathMessage());
 		jugadores.broadcastAll(new ClientboundSetTitlesAnimationPacket(APARECER, MANTENER, DESAPARECER));
 		jugadores.broadcastAll(new ClientboundSetSubtitleTextPacket(causa));
 		jugadores.broadcastAll(new ClientboundSetTitleTextPacket(
-			Component.literal("De Pana Death").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD)
+			Component.literal(VALKNUT).withStyle(estilo -> estilo.withFont(SIMBOLOS).withColor(ChatFormatting.DARK_RED))
 		));
 	}
 

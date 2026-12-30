@@ -1,0 +1,11 @@
+{
+	"providers": [
+		{
+			"type": "bitmap",
+			"file": "perma_de_pana:font/valknut.png",
+			"height": 20,
+			"ascent": 18,
+			"chars": ["\ue000"]
+		}
+	]
+}
