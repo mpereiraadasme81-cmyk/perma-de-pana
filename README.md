@@ -6,14 +6,14 @@ Mod de Fabric para el servidor Hardcore Perma De Pana. Va en el servidor y en el
 - Compilar: `./gradlew build` (el mod queda en `build/libs/`)
 - Prueba con un cliente real y capturas: `./gradlew runClientGameTest`
 
-## Cambios base
-
-- **Muertes:** todos ven un valknut, el símbolo nórdico de los caídos, con el nombre del jugador y la causa de muerte debajo, en letras con forma de runas.
-- **Tótems:** cuando un jugador usa un tótem, el chat anuncia quién fue, las coordenadas y la dimensión.
-- **Tormenta:** cada muerte suma 1 hora de tormenta eléctrica. Dormir pasa la noche, pero no quita la tormenta. El tiempo corre mientras el servidor está activo y se conserva al reiniciar. Un texto sobre la hotbar muestra cuánto queda.
-
 ## Spawn: Yggdrasil
 
 `execute positioned X Y Z run function perma_de_pana:spawn` levanta el spawn con el centro en esas coordenadas y deja ahí el punto de aparición. Y es la altura de los pies de quien pisa el suelo. Reemplaza el terreno en unos 45 bloques a la redonda, así que conviene un lugar plano y usarlo antes de que entren jugadores.
 
 Las piezas se generan con `python3 herramientas/yggdrasil.py src/main/resources/data/perma_de_pana/structure bloques.txt`, donde `bloques.txt` es la lista de ids de bloques del juego.
+
+## Cambios base
+
+- **Muertes:** todos ven un valknut, el símbolo nórdico de los caídos, con el nombre del jugador y la causa de muerte debajo, en letras con forma de runas.
+- **Tótems:** cuando un jugador usa un tótem, el chat anuncia quién fue, las coordenadas y la dimensión.
+- **Tormenta:** cada muerte suma 1 hora de Hræsvelgr, una tormenta eléctrica con el nombre del gigante águila que crea el viento. Dormir pasa la noche, pero no quita la tormenta. El tiempo corre mientras el servidor está activo y se conserva al reiniciar. Un texto sobre la hotbar muestra cuánto queda.
