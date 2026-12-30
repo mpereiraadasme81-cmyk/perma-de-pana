@@ -1,5 +1,6 @@
 package cl.permadepana;
 
+import cl.permadepana.nidavellir.Nidavellir;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -15,6 +16,7 @@ public class PermaDePana implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		Tormenta.registrar();
+		Nidavellir.registrar();
 		LOGGER.info("Perma De Pana cargado");
 	}
 }
