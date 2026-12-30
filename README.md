@@ -18,3 +18,11 @@ Las piezas se generan con `python3 herramientas/yggdrasil.py src/main/resources/
 - **Tótems:** cuando un jugador usa un tótem, el chat anuncia quién fue, las coordenadas y la dimensión.
 - **Tormenta:** cada muerte suma 1 hora de Hræsvelgr, una tormenta eléctrica con el nombre del gigante águila que crea el viento. Dormir pasa la noche, pero no quita la tormenta. El tiempo corre mientras el servidor está activo y se conserva al reiniciar. Un texto sobre la hotbar muestra cuánto queda.
 - **Aldeanos:** no tradean; al hacerles clic niegan con la cabeza. El comerciante errante sigue vendiendo.
+
+## Runas
+
+Se graban en un arma con la mesa de herrería (piedra rúnica en el espacio de la plantilla y el arma al lado) y se suman a los encantamientos. Cada arma lleva una runa; grabar otra reemplaza la anterior. Sirven en espadas, hachas, lanzas, mazas, tridentes, arcos y ballestas (etiqueta `perma_de_pana:armas`).
+
+- **Fehu (ᚠ), riqueza:** suma 2 niveles de Botín al arma que da el golpe final, también con flechas y tridentes lanzados. El valor está en `Runa.java`.
+
+Por ahora las piedras solo se obtienen en creativo o con `/give @s perma_de_pana:runa_fehu`.
